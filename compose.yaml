@@ -1,0 +1,25 @@
+# Starter infrastructure: only web + API (NO AI model, DB or worker running).
+services:
+  api:
+    build:
+      context: ./services/api
+    environment:
+      NODICA_ENV: development
+      NODICA_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=3)"]
+      interval: 15s
+      timeout: 4s
+      retries: 5
+  web:
+    build:
+      context: ./apps/web
+    environment:
+      VITE_API_PROXY_TARGET: http://api:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
