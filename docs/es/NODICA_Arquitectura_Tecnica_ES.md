@@ -1,3 +1,5 @@
+> **ACTUALIZACIÓN VIGENTE (v1.3, 23 de noviembre de 2026):** frontend ampliado publicado en su rama, backend fase 04 entregado como paquete de demostración, integración full-stack y seguridad empresarial aún pendientes. Véase la adenda al final y [estado de implementación](NODICA_Estado_Implementacion_ES.md). Las secciones que describen el producto final son objetivos, no servicios desplegados.
+
 **DOCUMENTO 01 / PRODUCTO Y ARQUITECTURA**
 
 **Análisis técnico y viabilidad**
@@ -22,7 +24,7 @@ Plataforma multiagente empresarial para incorporación, asistencia contextual y 
 
 ALCANCE Especificación de producto · Arquitectura propuesta · Fase pre-MVP
 
-VERSIÓN 1.2 · Edición técnica para colaboradores y terceros
+VERSIÓN 1.3 · Edición técnica para colaboradores y terceros
 
 **ENFOQUE** Plataforma multiempresa · privacidad · capacitación · ingeniería
 
@@ -418,3 +420,50 @@ Si se inicia una prueba de LoRA, comunicar modelo base, origen autorizado del da
 
 - LangGraph — orquestación y control humano — https://docs.langchain.com/oss/python/langgraph/overview
 
+
+
+---
+
+# Adenda de implementación · revisión 1.3 · 23 de noviembre de 2026
+
+Esta adenda **actualiza la fotografía técnica** que las secciones anteriores describen como arquitectura objetivo. El alcance final sigue siendo una plataforma empresarial segura, pero el estado actual se divide en: frontend navegable publicado en su rama; backend fase 04 entregado en ZIP con pruebas locales; integración frontend/backend pendiente.
+
+## A. Modelo operativo revisado: cores realmente independientes
+
+![Arquitectura actual y futura](media/nodica_agentes_fase04_es.png)
+
+La plataforma se organiza en cuatro roles con fronteras reales:
+
+- **Learning Core:** agente autónomo de capacitación, con prompt pedagógico, currículo de demostración, fuentes aprobadas y memoria efímera de sesión. No depende de Code Core para responder preguntas de bienvenida, procedimientos y ruta didáctica. Puede delegar una revisión solo mediante el endpoint tipado y autorizado `POST /api/v1/training/delegate-review`.
+- **Code Core:** núcleo técnico que recibe revisiones, decide a cuáles auditores convocar por foco, solicita perspectivas y forma un resumen contrastado con evidencia estática. No actúa como capacitador genérico ni comparte un chat global con todos los agentes.
+- **Auditor de seguridad:** un contexto nuevo por invocación con su prompt especializado, líneas acotadas y reglas aprobadas por servidor. Busca riesgos; no ejecuta exploits ni cambia archivos.
+- **Auditor de calidad:** otro contexto nuevo por invocación, centrado en calidad, mantenibilidad y defectos observables. No hereda memoria del auditor de seguridad.
+
+**Comunicación:** el Core puede invocar a los auditores; los auditores devuelven respuestas estructuradas. El Learning Core solo recibe el resultado limitado del Code Core cuando existe una solicitud explícita. Ningún auditor modifica prompts, políticas o privilegios.
+
+## B. Memoria, RAG y adaptación del modelo
+
+La identidad de NÓDICA reside en prompts versionados, contratos Python, políticas del servidor, recuperadores aprobados y reglas de negocio, **no** en un entrenamiento de pesos desde cero. El Learning Core ya tiene memoria efímera local y recuperación lexical sobre currículo sintético. La memoria persistente autorizada, la ingesta segura de PDF/Word, la segmentación por organización, embeddings, vector store y citas con ACL son **pendientes**. El fine-tuning con LoRA/QLoRA es una investigación posterior, no condición de funcionamiento del MVP.
+
+## C. Lo que está hecho, lo que todavía no
+
+| Componente | Estado honesto |
+|---|---|
+| Frontend React/TypeScript | Prototipo de navegación y módulos simulados en `feature/frontend`, commit `40875f6`; build reportado exitoso |
+| Code Core, auditores y Learning Core | Implementación de demostración contenida en el ZIP de fase 04; no afirmar que está desplegada |
+| Proveedores DeepSeek/Qwen | Adaptadores y configuración por rol; uso externo deshabilitado por defecto |
+| Seguridad | Reglas del servidor, guardia de token demo, sin ejecución y salidas contrastadas; **falta autenticación y ACL reales** |
+| Gateway, RabbitMQ y microservicios | Fronteras diseñadas, compose de desarrollo y publisher opcional; **sin worker consumidor productivo** |
+| Integración UI/API | No realizada aún; frontend guarda datos locales y simula el consejo |
+
+## D. API y estados de fallo
+
+La fase 04 proporciona `/api/v1/training/ask`, `/api/v1/training/delegate-review`, `/api/v1/reviews/scan`, `/api/v1/reviews/council`, `/api/v1/agents/status`, `/api/v1/assistant/ask` y salud. En ausencia de consentimiento, configuración o capacidad externa, no se debe fingir razonamiento LLM: se devuelve estado local/estático, rechazo justificado o error acotado. Los auditores tienen presupuesto de salida reducido respecto al Core; el Learning Core tiene presupuesto separado. Las cuotas reales, fallback con acuerdo de tratamiento de datos y observabilidad son desarrollo futuro.
+
+## E. Seguridad y trabajo distribuido
+
+El contenido de documentos, proyectos y respuestas de otros modelos es **dato no confiable**, incluso cuando aparece junto a instrucciones manipuladoras. Hay que validar contratos en Python, limitar fragmentos y rechazar acciones no autorizadas. El token compartido de demo no equivale a autenticación multiempresa. Se requiere un gateway con TLS/OIDC, autorización por organización y recurso, manejo de secretos, política de egreso y pruebas adversariales antes de procesar datos reales.
+
+**Roles del equipo:** responsable A conserva Code Core, Learning Core y experiencia; responsable B implementa identidad/ACL, conectores seguros y fallback, control de cuotas, RAG filtrado por permisos y RabbitMQ/worker. En ambos casos, PRs y pruebas, sin alterar `apps/web/` desde `feature/backend`.
+
+**Referencia de estado:** [`NODICA_Estado_Implementacion_ES.md`](NODICA_Estado_Implementacion_ES.md). La especificación original conserva decisiones de producto objetivo; esta adenda tiene precedencia para el estado de implementación.

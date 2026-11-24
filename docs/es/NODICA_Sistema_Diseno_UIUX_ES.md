@@ -1,3 +1,5 @@
+> **ACTUALIZACIÓN VIGENTE (v1.3, 23 de noviembre de 2026):** frontend ampliado publicado en su rama, backend fase 04 entregado como paquete de demostración, integración full-stack y seguridad empresarial aún pendientes. Véase la adenda al final y [estado de implementación](NODICA_Estado_Implementacion_ES.md). Las secciones que describen el producto final son objetivos, no servicios desplegados.
+
 **DOCUMENTO 02 / UI UX Y SISTEMA VISUAL**
 
 **Diseño de interfaz y experiencia**
@@ -22,7 +24,7 @@ Especificación visual y funcional para React + TypeScript + Vite + Tailwind CSS
 
 ALCANCE Especificación de producto · Arquitectura propuesta · Fase pre-MVP
 
-VERSIÓN 1.2 · Edición técnica para colaboradores y terceros
+VERSIÓN 1.3 · Edición técnica para colaboradores y terceros
 
 **ENFOQUE** Plataforma multiempresa · privacidad · capacitación · ingeniería
 
@@ -419,3 +421,43 @@ La demo muestra NÓDICA como agente operativo y no como LLM entrenado por el equ
 - LangGraph — https://docs.langchain.com/oss/python/langgraph/overview
 
 Referencia técnica inicial: noviembre de 2026. La marca y los tokens visuales son independientes del proveedor de modelos.
+
+
+---
+
+# Adenda UI/UX · revisión 1.3 · 23 de noviembre de 2026
+
+El diseño sigue las tres paletas originales; el frontend de referencia **ya es una demostración navegable** en `feature/frontend` (commit `40875f6`), no solo bocetos. Sin embargo, los estados de IA, autenticación, invitaciones y revisión de código son **simulados**; todavía no están integrados con la API del backend.
+
+## A. Inventario de pantallas y brechas
+
+| Experiencia | Demostración disponible | Conexión/seguridad pendiente |
+|---|---|---|
+| Inicio por rol | Navegación, resumen, accesos y estados por rol | Identidad real, permisos desde servidor |
+| Capacitación | Cinco módulos con prerrequisitos, cuestionarios y progreso local | Conectar `training/ask`, sesiones y progreso persistente autorizado |
+| Asistente y fuentes | Historial, citas/versiones y estados de fallo simulados | Respuestas del Learning Core, citas reales y controles de memoria |
+| Editor y consejo | Monaco, exploración y archivos locales; jueces simulados | `reviews/scan`, `reviews/council`, trazas verificables y permiso de análisis |
+| Reporte | Decisión humana, exportación JSON e impresión PDF | Persistencia, estados de hipótesis vs validación, firma/auditoría |
+| Biblioteca | TXT/Markdown, filtros, publicación y archivo locales | Ingesta de PDF/Word, virus scan, ACL y recuperación autorizada |
+| Administración | Usuarios, invitaciones, rutas, políticas, proveedores simulados | OIDC, RBAC/ABAC, API real, cuotas y auditabilidad |
+
+## B. Diseño para dos cores independientes
+
+**Learning Core** será un canal propio orientado a empleado: objetivos de aprendizaje, materiales autorizados, secuencia de pasos, lecciones citadas, explicación adaptativa, evaluación breve y estado de sesión visible. Si el usuario pide auditar un proyecto, la interfaz debe solicitar confirmación y mostrar una **transferencia visible** hacia Code Core; no debe copiar el chat entero.
+
+**Code Core** será un workspace técnico con contexto de archivo/proyecto, foco declarado, paso de auditoría de seguridad/calidad, evidencias por línea, estados de ejecución/omisiones, síntesis y verificación humana. El diseño debe distinguir `hipótesis del modelo`, `coincidencia estática`, `requiere comprobación`, `revisado por humano`. No debe sugerir que una ausencia de hallazgos demuestra seguridad.
+
+## C. Integración progresiva sin reescribir el diseño
+
+1. Extraer `src/App.tsx` en módulos reutilizables por pantalla y `src/styles.css` en tokens/componentes sin cambiar la experiencia aprobada.
+2. Crear `src/lib/api.ts` y servicios tipados que consulten los endpoints FastAPI desde un adaptador único; la estructura original está obsoleta porque `App.tsx` fue reemplazado por el prototipo de la compañera.
+3. En todas las pantallas añadir estados auténticos `loading`, `empty`, `error`, `quota_limited`, `provider_unavailable`, `needs_confirmation` y `not_configured`.
+4. Sustituir roles de frontend por identidad real proporcionada por el backend antes de permitir lecturas de empresa o documentos.
+5. Separar salida del LLM, evidencia de escáner, política de empresa y decisión humana en la UI; conservar trazabilidad por `trace_id`.
+6. Mantener Monaco cargado de forma diferida (ya es un componente aparte), optimizar bundles grandes y probar lector de pantalla, teclado, contraste y móviles.
+
+## D. Paletas y fidelidad visual
+
+Mantener como identidad compartida la estructura `#1A1A44`, `#37406E`, el zafiro `#405FFA`, cian `#09BBC8`, claro `#D9FCED` y complementos fríos de las referencias. La organización podrá configurar el nombre, logotipo, contenidos y permisos, **pero no es obligatorio modificar la identidad de marca global**. Evitar rediseñar componentes sin una necesidad funcional comprobada.
+
+**Estado técnico detallado:** [`NODICA_Estado_Implementacion_ES.md`](NODICA_Estado_Implementacion_ES.md).

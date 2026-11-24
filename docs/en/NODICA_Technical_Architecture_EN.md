@@ -1,3 +1,5 @@
+> **CURRENT UPDATE (v1.3, November 23, 2026):** the advanced frontend is published on its feature branch, the phase-04 backend is delivered as a synthetic demo package, and full-stack integration / enterprise controls are pending. See the addendum below and [implementation status](NODICA_Implementation_Status_EN.md). Earlier target-state sections are design intentions, not a deployed system.
+
 ---
 title: "NÓDICA | Technical Analysis and Architecture"
 subtitle: "Enterprise multi-agent platform for onboarding, contextual assistance and evidence-based code review"
@@ -5,7 +7,7 @@ author: "NÓDICA · Product Engineering"
 date: "November 2026"
 ---
 
-> **Document status:** independent product and system design specification, revision 1.2. NÓDICA is in the pre-MVP phase. The architecture, RAG, identity controls, specialist agents, code-review workflow and fine-tuning discussed below are **intended capabilities**, not implemented features in the starter repository.
+> **Document status:** independent product and system design specification, revision 1.3. NÓDICA is in the pre-MVP phase. The architecture, RAG, identity controls, specialist agents, code-review workflow and fine-tuning discussed below are **intended capabilities**, not implemented features in the starter repository.
 
 # Executive summary
 
@@ -244,3 +246,37 @@ NÓDICA's original work consists of product architecture, interface, permission 
 - [GitHub Actions](https://docs.github.com/en/actions)
 
 Reference date: November 2026. Providers, pricing and security conditions must be checked again at implementation/deployment time.
+
+
+---
+
+# Implementation addendum · revision 1.3 · November 23, 2026
+
+The preceding specification contains target-state design choices. This section clarifies implementation evidence: a local interactive UI published on `feature/frontend`; a separate phase-04 backend ZIP with local test reports; and **no finished full-stack integration or enterprise production release**.
+
+## A. Four isolated agent roles
+
+![Current agent boundaries](media/nodica_agents_phase04_en.png)
+
+**Learning Core** independently runs onboarding with a distinct teaching prompt, versioned demo curriculum, bounded ephemeral memory and optional `training` model. Only an explicit typed `POST /api/v1/training/delegate-review` operation can request a scoped Code Core review. **Code Core** coordinates code auditing; it selects authorized reviewers and reconciles their bounded hypotheses with static evidence. **Security and quality auditors** each receive an independent role prompt, a fresh invocation context and only selected code excerpts. Neither reviewer inherits Core's full chat or another reviewer's conversation, and neither may modify files, prompts or access policies.
+
+## B. Memory, retrieval and model strategy
+
+NÓDICA's distinctive intelligence is its application-level orchestration and policy layer, **not foundation-model pretraining**. The demo Learning Core keeps limited in-process conversation state and performs lexical lookup over synthetic approved material. Enterprise-document ingestion, authorized vector RAG, persistent per-user memory, consent, deletion and optional fine-tuning remain future work. APIs for DeepSeek/Qwen are optional adapters, disabled by default and configured separately by role; output caps are not provider quotas or context-window guarantees.
+
+## C. Honest implementation matrix
+
+| Subsystem | Status |
+|---|---|
+| React/Vite frontend | Interactive simulated demo on `feature/frontend` (commit `40875f6`); production build reported successful |
+| Learning/Code Cores and reviewers | Phase-04 backend package, synthetic local implementation; do not imply merged/deployed |
+| External model routing | Configurable adapters; explicit opt-in and synthetic-data consent required |
+| Security | Demo token, server-owned instructions, bounded claims; real identity/tenant ACL pending |
+| Gateway / RabbitMQ | Designed boundaries, dev compose, optional publisher; no operational consumer/DLQ |
+| Full stack | Typed endpoints and contracts, but no API integration in shipped UI |
+
+## D. Interfaces, failure behavior and responsibilities
+
+Phase-04 routes include `/api/v1/training/ask`, `/api/v1/training/delegate-review`, `/api/v1/reviews/scan`, `/api/v1/reviews/council`, `/api/v1/agents/status`, `/api/v1/assistant/ask` and health. Without approved external model configuration, the system uses local evidence or reports a bounded unavailable state; simulated findings must never be presented as verified vulnerabilities. The engine team owns orchestration, independent learning and UI contracts. The security/integration team owns identity/ACL, provider data-egress rules, bounded budgets/fallback, permission-filtered RAG, hardened workers and adversarial tests. Real company materials must remain out of the system until those controls pass.
+
+**Current status companion:** [`NODICA_Implementation_Status_EN.md`](NODICA_Implementation_Status_EN.md). This addendum supersedes earlier starter-only status descriptions while retaining earlier product-vision sections as intended capabilities.

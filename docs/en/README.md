@@ -1,10 +1,12 @@
-# NÓDICA documentation · English
+# NÓDICA documentation — English · revision 1.3
 
-Independent external-facing specifications, revision 1.2. These documents describe **the proposed platform**, not a completed solution. The initial repository contains only a web UI foundation, API health endpoint, tests and CI.
+External-facing product and engineering specifications. The **interactive browser-only UI** is published on `feature/frontend` (`40875f6`). The **phase-04 Python backend** is delivered as a synthetic-demo package for `feature/backend`; it is not evidence of a deployed, fully integrated enterprise system.
 
-- **Technical architecture**: `NODICA_Technical_Architecture_EN.md` (GitHub) and `.docx` (editable).
-- **UI/UX design system**: `NODICA_UIUX_Design_System_EN.md` (GitHub) and `.docx` (editable).
+- [Updated technical architecture](NODICA_Technical_Architecture_EN.md) · [Editable Word](NODICA_Technical_Architecture_EN.docx)
+- [Updated UI/UX design system](NODICA_UIUX_Design_System_EN.md) · [Editable Word](NODICA_UIUX_Design_System_EN.docx)
+- [Implementation status and contracts](NODICA_Implementation_Status_EN.md)
+- [Safe update guide](SAFE_DOCUMENTATION_UPDATE_EN.md)
 
-The files are intended for collaborators, engineering reviewers and third parties. Screens/diagrams are conceptual design references rather than evidence of deployed capabilities.
+Preserve the original phase-03/04 appendices and media assets. Concept renders and browser simulations are not proof of enterprise deployment.
 
-Versión en español: [`../es/README.md`](../es/README.md).
+[Español](../es/README.md)
