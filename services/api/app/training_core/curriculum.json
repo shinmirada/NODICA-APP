@@ -1,0 +1,36 @@
+{
+  "version": "demo-training-1",
+  "curricula": [
+    {
+      "id": "onboarding",
+      "title": "Ruta de incorporación (ejemplo ficticio)",
+      "steps": [
+        {
+          "id": "welcome",
+          "title": "Bienvenida y roles",
+          "objective": "Comprender el entorno y los canales oficiales",
+          "source_ids": [
+            "demo-onboarding-1"
+          ]
+        },
+        {
+          "id": "permissions",
+          "title": "Accesos y protección de datos",
+          "objective": "Solicitar los permisos mínimos y proteger credenciales",
+          "source_ids": [
+            "demo-onboarding-1",
+            "demo-privacy-1"
+          ]
+        },
+        {
+          "id": "safe-code",
+          "title": "Desarrollo seguro",
+          "objective": "Aprender cuándo pedir una revisión técnica",
+          "source_ids": [
+            "demo-security-1"
+          ]
+        }
+      ]
+    }
+  ]
+}

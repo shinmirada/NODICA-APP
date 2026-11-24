@@ -11,7 +11,7 @@ def test_api_health() -> None:
     body = result.json()
     assert body["status"] == "ok"
     assert body["service"] == "nodica-api"
-    assert body["version"] == "0.1.0"
+    assert body["version"] == "0.3.0"
 
 
 def test_legacy_health() -> None:
