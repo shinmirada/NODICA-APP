@@ -1,12 +1,22 @@
 # NÓDICA · Plataforma empresarial de agentes de IA
 
-**Estado:** repositorio inicial / pre-MVP. Incluye una base ejecutable de interfaz web y una API con endpoint de salud. La autenticación, la separación por empresa, el RAG, la incorporación y la revisión multiagente de código son **funcionalidades previstas; todavía no están implementadas**.
+**Estado (23-11-2026):** `main` conserva el esqueleto original; `feature/frontend` contiene el prototipo React navegable (commit `40875f6`); la **fase 04 del backend se distribuye como ZIP para integrar en `feature/backend`**, con Learning Core, Code Core y dos auditores de demostración. La unión React↔API, autenticación empresarial, ACL y RAG semántico siguen pendientes. La existencia del paquete no acredita que ya se haya hecho el commit.
 
 > **Idioma:** Español (este documento) · **Language:** [English](README.md)
 
 NÓDICA propone una plataforma que acompaña a colaboradores nuevos, responde preguntas apoyándose en documentación autorizada de su empresa y ayuda a revisar código con evidencia verificable. El valor propio es un **sistema de agentes orquestados en Python**, basado en modelos ya existentes: **no** es un LLM entrenado desde cero.
 
-## Arquitectura y estado inicial
+## Estado actualizado por área
+
+| Parte | Evidencia actual | Pendiente |
+| --- | --- | --- |
+| Frontend | Navegación React/TypeScript, cinco módulos, Monaco, reportes y paneles de demostración (`feature/frontend`) | Conexión a FastAPI, permisos reales, persistencia de empresa |
+| Backend | ZIP fase 04: Learning Core propio + Code Core + dos auditores, pruebas locales con datos sintéticos | Integración en rama, OIDC/ACL, RAG semántico, consumidor RabbitMQ |
+| Infraestructura | Contratos tipados, publisher y Compose RabbitMQ de desarrollo opcional | Gateway productivo, DLQ, colas operativas, monitoreo y seguridad de producción |
+
+Ver [estado detallado](docs/es/NODICA_Estado_Implementacion_ES.md) y [guía segura de actualización](docs/es/GUIA_ACTUALIZACION_DOCUMENTAL_ES.md).
+
+## Arquitectura inicial (referencia histórica del esqueleto)
 
 | Capa | Ruta | Tecnología | Estado |
 | --- | --- | --- | --- |
@@ -15,11 +25,13 @@ NÓDICA propone una plataforma que acompaña a colaboradores nuevos, responde pr
 | Agentes | `services/api/app/agent_engine/` | Python; LangGraph opcional | Solo estructura |
 | Proveedores | `services/api/app/providers/` | Futuras APIs DeepSeek/Qwen | Solo estructura, sin llamadas |
 | Conocimiento | `services/api/app/retrieval/` | Futuro PostgreSQL/pgvector | Solo estructura |
-| Trabajos | `services/worker/` | Futuro Redis/RQ | Solo estructura |
+| Trabajos | `services/worker/` | RabbitMQ futuro (dev publisher opcional en ZIP fase 04) | Solo estructura |
 | Contratos | `packages/contracts/` | Esquemas de API | JSON de salud de ejemplo |
 | Infraestructura | `infra/`, `compose.yaml` | Docker Compose | Dos servicios de desarrollo |
 
 Los documentos de `docs/` definen el producto objetivo; **no** describen una plataforma ya desplegada ni contienen datos corporativos reales.
+
+> Los siguientes comandos arrancan los archivos **presentes en la rama que tengas activa**. Para usar rutas de agentes fase 04, incorpora primero el ZIP de backend; para ver la demo ampliada, usa `feature/frontend`.
 
 ## Inicio rápido en Windows PowerShell
 
@@ -80,7 +92,7 @@ CONTRIBUTING.md          Ramas, cambios y pull requests
 SECURITY.md              Seguridad y reporte de problemas
 ```
 
-## Evolución prevista
+## Evolución prevista (independiente del prototipo local)
 
 1. **P0:** empresas, roles y documentos sintéticos autorizados; RAG con citas y mentor de incorporación.
 2. **P0:** revisión de código con pruebas estáticas, dos jueces, árbitro y confirmación humana.

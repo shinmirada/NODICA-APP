@@ -1,12 +1,22 @@
 # NÓDICA · Enterprise Agent Platform
 
-**Status:** technical starter / pre-MVP. The repository contains a runnable web foundation and API health endpoint. The enterprise agents, authentication, tenant isolation, RAG, onboarding workflows and security reviews are **planned**, not implemented yet.
+**Status (2026-11-23):** `main` remains the original starter; `feature/frontend` contains the interactive React prototype (commit `40875f6`); the **phase-04 backend is distributed as a separate ZIP for `feature/backend`**, implementing a synthetic-demo Learning Core, Code Core and two reviewers. React↔API integration, enterprise authentication/ACL and semantic RAG are pending. Package delivery alone does not prove a Git commit or deployment.
 
 > **Idioma:** [Español](README.es.md) · **Language:** English (this document)
 
 NÓDICA proposes an enterprise AI agent platform to guide employee onboarding, answer questions using **authorized company knowledge**, and support developer code reviews with traceable evidence. Its differentiator is a Python-based **agent orchestration layer** built around existing foundation models; it is **not** a new LLM trained from scratch.
 
-## Architecture
+## Current workstream status
+
+| Workstream | Evidence | Not yet available |
+| --- | --- | --- |
+| Web | React demo with five learning modules, Monaco, reports and simulated administration on `feature/frontend` | FastAPI integration and authenticated roles |
+| API | Phase-04 ZIP with independent Learning/Code Cores and two reviewers, synthetic local code/tests | Backend commit verification, production identity, semantic RAG and queue consumer |
+| Operations | Typed queue contracts, optional dev publisher and RabbitMQ Compose | Production gateway, DLQ, reliable workers, observability |
+
+See the [current status](docs/en/NODICA_Implementation_Status_EN.md) and [safe update instructions](docs/en/SAFE_DOCUMENTATION_UPDATE_EN.md).
+
+## Starter architecture (historical baseline)
 
 | Layer | Location | Stack | Starter status |
 | --- | --- | --- | --- |
@@ -15,11 +25,13 @@ NÓDICA proposes an enterprise AI agent platform to guide employee onboarding, a
 | Agent engine | `services/api/app/agent_engine/` | Python, future LangGraph adapter | Design scaffold only |
 | Model providers | `services/api/app/providers/` | Future DeepSeek/Qwen adapters | Design scaffold only; no API calls |
 | Knowledge/RAG | `services/api/app/retrieval/` | Future PostgreSQL + pgvector | Design scaffold only |
-| Async jobs | `services/worker/` | Future Redis + RQ | Design scaffold only |
+| Async jobs | `services/worker/` | Future RabbitMQ worker (phase-04 optional dev publisher) | Design scaffold only |
 | Contracts | `packages/contracts/` | API schemas and shared contracts | Initial JSON health example |
 | Infrastructure | `infra/`, `compose.yaml` | Docker Compose | Web + API development containers |
 
 **Scope distinction:** this repository is an initial foundation; architecture and UI concepts in `docs/` describe the intended system, not delivered capabilities. No enterprise documents, credentials or repositories are bundled.
+
+> The following commands run files **actually present on the active branch**. Phase-04 agent endpoints require the separate backend ZIP; the advanced web experience is on `feature/frontend`.
 
 ## Quick start (Windows PowerShell)
 
@@ -84,7 +96,7 @@ CONTRIBUTING.md           Branch, review and acceptance workflow
 SECURITY.md               Safe handling and vulnerability reporting
 ```
 
-## Roadmap (not yet implemented)
+## Roadmap (production capabilities still pending)
 
 1. **P0:** organization/role boundaries, approved sample documents, basic RAG with citations, guided employee onboarding.
 2. **P0:** code-review pipeline with static evidence, two specialist agents, reconciliation, human validation.

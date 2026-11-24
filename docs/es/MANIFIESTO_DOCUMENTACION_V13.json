@@ -1,0 +1,101 @@
+{
+  "revision": "1.3",
+  "file_count": 20,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 5785,
+      "sha256": "4b6f91b6894bb5602f0aa53ea61eeea04d3b6618857a72c854cda7612ea76398"
+    },
+    {
+      "path": "README.es.md",
+      "bytes": 5996,
+      "sha256": "10e2a9e848368fb13fff5f74a9cd9852d39d7cf7de287402765bbe7f12a89620"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6777,
+      "sha256": "f7ca735680c78c30bcdab77bb4fccff4320acb75db664e9f1163e0ddb1bbd264"
+    },
+    {
+      "path": "docs/en/NODICA_Implementation_Status_EN.md",
+      "bytes": 6019,
+      "sha256": "5cebd8f71cf8c05670600cf3311b6e3dbb4b12c59d436dd2dbe8064ad7acee9a"
+    },
+    {
+      "path": "docs/en/NODICA_Technical_Architecture_EN.docx",
+      "bytes": 161343,
+      "sha256": "b12f0d1490f37a3898dbbd62d18099a2d16fd55a9993e2d17a74e5f7abbae883"
+    },
+    {
+      "path": "docs/en/NODICA_Technical_Architecture_EN.md",
+      "bytes": 22248,
+      "sha256": "30abb42923cbe66c11e3c5c0a8d7c21fbb7c0a1136f920bb4b4da2b05e7da884"
+    },
+    {
+      "path": "docs/en/NODICA_UIUX_Design_System_EN.docx",
+      "bytes": 112382,
+      "sha256": "edf31c9a9e582ce2dcfe5b3b7a4707146a1b4a154c14e3eb21194a166f5f806c"
+    },
+    {
+      "path": "docs/en/NODICA_UIUX_Design_System_EN.md",
+      "bytes": 20475,
+      "sha256": "590389609cfa5c448d5767cba47527735be1d4718b6cbf54ef7d7bf63e0547f3"
+    },
+    {
+      "path": "docs/en/README.md",
+      "bytes": 913,
+      "sha256": "e5f72f4e2485389238b8b88ee63cb9a6d7496542b5af6917badf26de7bfe5bb5"
+    },
+    {
+      "path": "docs/en/SAFE_DOCUMENTATION_UPDATE_EN.md",
+      "bytes": 1698,
+      "sha256": "6a2e24651dc81044bbc5740b6121a308ed9ee244e4e1fb9a2ac0e9e599d3b635"
+    },
+    {
+      "path": "docs/en/media/nodica_agents_phase04_en.png",
+      "bytes": 64316,
+      "sha256": "2913702058a224d7fa723f9ee59c4ca17871d3600fbc90277feac7a7a0c26cbb"
+    },
+    {
+      "path": "docs/es/GUIA_ACTUALIZACION_DOCUMENTAL_ES.md",
+      "bytes": 3761,
+      "sha256": "cb4ecfac3b13c6c35b64a05f64f6a00e74c280092a51d899c70d1d6fa0fdb5d8"
+    },
+    {
+      "path": "docs/es/NODICA_Arquitectura_Tecnica_ES.docx",
+      "bytes": 233882,
+      "sha256": "f9d7cd27e8a071410e7006947d7d4552cccea6b18438a79b0186b055eb5111c6"
+    },
+    {
+      "path": "docs/es/NODICA_Arquitectura_Tecnica_ES.md",
+      "bytes": 41551,
+      "sha256": "c28edd6563236b70f2524562ab4afc2867b8d6da9205c55fe942f7d262ef17e6"
+    },
+    {
+      "path": "docs/es/NODICA_Estado_Implementacion_ES.md",
+      "bytes": 8306,
+      "sha256": "bf249ba70ea158e0e084bd9da5e103c12eeb07633f1138a8e714d662e67e3aee"
+    },
+    {
+      "path": "docs/es/NODICA_Sistema_Diseno_UIUX_ES.docx",
+      "bytes": 388748,
+      "sha256": "b605ef7a67dfff9e38e941cab11841e6b37ec77af4ca9eeda7e80703c2f1b993"
+    },
+    {
+      "path": "docs/es/NODICA_Sistema_Diseno_UIUX_ES.md",
+      "bytes": 35589,
+      "sha256": "efb2f280504d374bf7b21347b8c6255da5de2445fca98ab377d9fde23ab5f091"
+    },
+    {
+      "path": "docs/es/README.md",
+      "bytes": 1017,
+      "sha256": "4d599fe453136db69ded3918c2585d7357df9878be697eebedee4c68a39240d1"
+    },
+    {
+      "path": "docs/es/media/nodica_agentes_fase04_es.png",
+      "bytes": 64290,
+      "sha256": "51e665e94988d5fcd10c8e65661856b019a6d6b1adac3043fe134ba6d0e5909c"
+    }
+  ]
+}

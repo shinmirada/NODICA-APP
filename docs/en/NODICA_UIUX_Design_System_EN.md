@@ -1,3 +1,5 @@
+> **CURRENT UPDATE (v1.3, November 23, 2026):** the advanced frontend is published on its feature branch, the phase-04 backend is delivered as a synthetic demo package, and full-stack integration / enterprise controls are pending. See the addendum below and [implementation status](NODICA_Implementation_Status_EN.md). Earlier target-state sections are design intentions, not a deployed system.
+
 ---
 title: "NÓDICA | UI/UX Design and Visual System"
 subtitle: "An enterprise workspace for contextual agents, guided onboarding and evidence-based engineering"
@@ -5,7 +7,7 @@ author: "NÓDICA · Product Design"
 date: "November 2026"
 ---
 
-> **Document status:** conceptual design specification, revision 1.2. The screenshots and flow descriptions are proposed interfaces. The starter web application implements only the branded foundation and a real API connectivity indicator; onboarding, company assistant, code judges and administration are not operational yet.
+> **Document status:** conceptual design specification, revision 1.3. The screenshots and flow descriptions are proposed interfaces. The starter web application implements only the branded foundation and a real API connectivity indicator; onboarding, company assistant, code judges and administration are not operational yet.
 
 # 1. Design direction and principles
 
@@ -238,3 +240,43 @@ A reproducible future demo can show: a fictitious company admin publishes a poli
 - [OWASP: LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
 
 Reference date: November 2026. Conceptual screens, trademarks and references are for design orientation, not copied third-party product assets.
+
+
+---
+
+# UI/UX delivery addendum · revision 1.3 · November 23, 2026
+
+The original cool-blue visual identity remains valid. The frontend is now an **interactive browser-only prototype** published on `feature/frontend`, commit `40875f6`; the planned AI interactions, identity flows and code judges are simulated and are **not integrated** with FastAPI.
+
+## A. Screen-level implementation status
+
+| Screen | Demonstrated locally | Not yet connected |
+|---|---|---|
+| Role-aware home | Navigation, dashboard and role preview | Server-authenticated identity/permissions |
+| Training | Five modules, prerequisites, questions, local progress | Learning Core session and authorized persistence |
+| Assistant | History, source/version UI and simulated failure cases | Real cited Learning Core responses and memory policy |
+| Code review | Monaco, local files, staged synthetic reviewer traces | `reviews/scan` and `reviews/council`, trusted evidence, repo authorization |
+| Reports | Human decision, JSON export and PDF printing | Persisted evidence, traceability and authorized approvals |
+| Document library | TXT/Markdown, drafts and publishing demo | PDF/Word ingestion, ACL, scanning, permission-filtered RAG |
+| Administration | Roles, invitations, provider and policy demo | Enterprise SSO, RBAC/ABAC, quotas and server-side audit logs |
+
+## B. Separate product experiences for Learning and Code Cores
+
+**Learning Core** receives a dedicated learning workspace with goals, syllabus, versioned sources, adaptive explanation, quiz states and explicit memory scope. Technical reviews require a clear user-confirmed **handoff to Code Core**; never silently transfer the entire learner chat.
+
+**Code Core** presents a technical inspector: the analyzed file(s), declared focus, independent security/quality agent states, bounded line evidence, synthesized hypotheses, static findings and human verification. The UI must label a model claim as an unverified hypothesis, not a confirmed vulnerability or guarantee of safety.
+
+## C. Safe incremental frontend integration
+
+1. Preserve the current visual behavior while modularizing the large `src/App.tsx` and `src/styles.css` files into feature modules and stable components.
+2. Reintroduce typed `src/lib/api.ts` and route-specific clients once integration begins; the starter API client was removed when the advanced demo replaced the scaffold.
+3. Render real `loading`, `empty`, `error`, `quota_limited`, `provider_unavailable`, `needs_confirmation` and `not_configured` states.
+4. Replace browser-only role gates with real backend identity and permissions before exposing enterprise content.
+5. Keep human decisions, model opinions, company policy and static evidence visually separate, keyed by `trace_id`.
+6. Lazy-load Monaco, optimize large worker bundles and test keyboard, screen readers, contrast and narrow screens.
+
+## D. Color identity
+
+Retain the brand anchors `#1A1A44`, `#37406E`, `#405FFA`, `#09BBC8`, `#D9FCED`. Enterprise personalization changes organizational data and content; global UI typography and brand tokens remain consistent unless design review approves a change.
+
+**Current implementation matrix:** [`NODICA_Implementation_Status_EN.md`](NODICA_Implementation_Status_EN.md).

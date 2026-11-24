@@ -4,13 +4,13 @@ This file applies to human contributors, AI coding agents (OpenCode, Codex, Clau
 
 ## Goal and truthfulness
 
-Build an enterprise agent platform with role-bounded onboarding, authorized knowledge retrieval and evidence-based code review. The starter repository is **not a production AI platform**. Never imply that future services are already operational. Existing foundation models are used via adapters; do not claim model pretraining from scratch. Any fine-tuning is optional and separately evaluated.
+Build an enterprise agent platform with role-bounded onboarding, authorized knowledge retrieval and evidence-based code review. The original `main` is a starter; `feature/frontend` has an interactive local demo and phase-04 API code is distributed as a separate package. **NÓDICA is not yet a production AI platform**. Never imply that future services are already operational. Existing foundation models are used via adapters; do not claim model pretraining from scratch. Any fine-tuning is optional and separately evaluated.
 
 ## Fixed stack and boundaries
 
-- `apps/web/`: React + TypeScript + Vite + Tailwind CSS v4. Use the tokens in `src/design/tokens.css`; do not invent a second palette.
+- `apps/web/`: React + TypeScript + Vite + Tailwind CSS v4. The advanced frontend keeps its current visual foundation in `src/styles.css` (the starter `src/design/tokens.css` was removed on `feature/frontend`). Extract reusable tokens progressively without inventing a second palette.
 - `services/api/`: Python 3.12+, FastAPI + Pydantic. Python owns the API, orchestration, retrieval and provider clients. **Do not add Express**: Express is a Node.js backend and adds unnecessary duplication.
-- PostgreSQL + pgvector, Redis + RQ, Semgrep and LangGraph are **planned integrations**. Do not claim these run unless integrated, tested and documented.
+- PostgreSQL + pgvector, an operational RabbitMQ worker with idempotency/DLQ, Semgrep and LangGraph are **planned integrations**; phase 04 includes only development messaging contracts and an optional publisher. Do not claim these run unless integrated, tested and documented.
 - Treat `packages/contracts/` and OpenAPI as shared interfaces. Coordinate API shape changes with both teams.
 - Keep enterprise-specific configuration out of UI tokens and global branding.
 
@@ -49,3 +49,13 @@ Build an enterprise agent platform with role-bounded onboarding, authorized know
 ## Autonomous code agents: bounded tasks
 
 When delegating, specify branch, directory ownership, acceptance criteria, tests and file-change limits. Agents should report changed files and failed tests, not assert success without running checks. For parallel contributions, isolate work in separate branches/worktrees and integrate via reviewed pull requests. Do not run destructive shell commands or modify CI/secrets unless explicitly assigned.
+
+## Phase-04 agent boundaries (2026-11-23)
+
+- Treat `Learning Core` and `Code Core` as **independent orchestrators** with separate prompts, session/context scope and model configuration. Do not merge their system instructions or expose internal prompts to clients.
+- `Code Core` may invoke `security` and `quality` specialists using bounded inputs. Auditors cannot invoke arbitrary tools or inherit full conversations.
+- `Learning Core` may request Code Core assistance **only via an explicit, typed, authorized handoff**, and receives a bounded result.
+- Never mistake the local demo token for enterprise authentication or fake lexical search for tenant-filtered RAG.
+- RabbitMQ is reserved for long-running jobs. It is not an obligatory hop for each chat completion. The queue consumer, retries/DLQ, RBAC, provider fallback and real data-egress safeguards are assigned work.
+- Documentation changes must reflect **actual branch provenance**: the frontend demo on `feature/frontend` (`40875f6`), backend files in phase-04 ZIP pending import, and no full-stack deployment.
+- Keep backend integration changes outside `apps/web/`; future cross-branch integration belongs in a reviewed PR.
