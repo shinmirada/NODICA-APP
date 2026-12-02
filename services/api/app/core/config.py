@@ -13,6 +13,10 @@ class Settings:
     allowed_origins: list[str]
     allow_external_llm: bool
     demo_token: str
+    jwt_secret: str = ''
+    jwt_issuer: str = ''
+    jwt_audience: str = ''
+    jwt_algorithm: str = 'HS256'
 
 
 def get_settings() -> Settings:
@@ -22,6 +26,10 @@ def get_settings() -> Settings:
         allowed_origins=[x.strip() for x in origins.split(',') if x.strip()],
         allow_external_llm=env_flag('NODICA_ALLOW_EXTERNAL_LLM'),
         demo_token=getenv('NODICA_DEMO_TOKEN', ''),
+        jwt_secret=getenv('NODICA_JWT_SECRET', ''),
+        jwt_issuer=getenv('NODICA_JWT_ISSUER', ''),
+        jwt_audience=getenv('NODICA_JWT_AUDIENCE', ''),
+        jwt_algorithm=getenv('NODICA_JWT_ALGORITHM', 'HS256'),
     )
 
 

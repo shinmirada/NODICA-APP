@@ -6,6 +6,7 @@ There is no durable conversation memory in this demo. This boundary is also why
 there are no public endpoints that accept prompts, messages or agent roles.
 """
 from dataclasses import dataclass
+import hashlib
 import json
 from pathlib import Path
 from typing import Literal
@@ -86,3 +87,12 @@ def selected_auditors(focus: str) -> tuple[AuditorRole, ...]:
     if focus == 'full':
         return ('security', 'quality')
     raise ValueError('Invalid review focus')
+
+
+def prompt_manifest() -> dict[str, str]:
+    """Return server-side SHA-256 digests of audited prompt files."""
+    manifest: dict[str, str] = {}
+    for role in _ROLE_OBJECTIVES:
+        content = (_PROMPT_DIR / f'{role}.md').read_bytes()
+        manifest[role] = hashlib.sha256(content).hexdigest()[:16]
+    return manifest

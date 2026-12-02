@@ -3,34 +3,46 @@ The legacy /assistant/ask facade can call this service without sharing Code Core
 """
 from uuid import uuid4
 
-from app.company_context.registry import demo_company, retrieve_demo_sources
+from app.company_context.registry import policy_version_for_org, retrieve_sources_for_org
 from app.core.config import settings
-from app.core.data_guard import possible_credential
+from app.core.data_guard import contains_prompt_injection, possible_credential
 from app.providers.gateway import ProviderFailure, complete, role_config
 from app.schemas.agents import SourceCitation
 from app.schemas.training import TrainingAskRequest, TrainingAskResponse, ReviewHandoffRequest, ReviewHandoffResponse
 from app.agent_engine.orchestrator import review_council
+from app.tenants.acl import DEMO_PRINCIPAL, PrincipalContext
 from app.training_core.context import make_training_context
-from app.training_core.memory import DEMO_SCOPE, memory
+from app.training_core.memory import memory
 
 
-def _session(session_id: str | None) -> str:
-    return memory.open(DEMO_SCOPE, session_id)
+def _scope_for(principal: PrincipalContext | None) -> tuple[str, str, str]:
+    effective = principal or DEMO_PRINCIPAL
+    return (effective.org_id, effective.user_id, 'training')
 
 
-async def training_ask(request: TrainingAskRequest) -> TrainingAskResponse:
-    session_id = _session(request.session_id)
-    history = memory.history(DEMO_SCOPE, session_id)
+def _session(scope: tuple[str, str, str], session_id: str | None) -> str:
+    return memory.open(scope, session_id)
+
+
+async def training_ask(
+    request: TrainingAskRequest,
+    principal: PrincipalContext | None = None,
+) -> TrainingAskResponse:
+    effective = principal or DEMO_PRINCIPAL
+    scope = _scope_for(effective)
+    session_id = _session(scope, request.session_id)
+    history = memory.history(scope, session_id)
+    policy_ver = policy_version_for_org(effective.org_id)
     # No external transmission or memory write of an obvious secret-like string.
     # This is only a heuristic safety net, not a guarantee of data classification.
     if possible_credential(request.question):
         return TrainingAskResponse(
             answer='Por seguridad, no incluyas credenciales ni datos confidenciales en la pregunta.',
             mode='blocked_local', session_id=session_id, citations=[],
-            policy_version=demo_company().policy_version, trace_id=uuid4().hex,
+            policy_version=policy_ver, trace_id=uuid4().hex,
             warnings=['Potential credential detected. No LLM call; question not stored. Heuristic only.'],
         )
-    sources = retrieve_demo_sources(request.question)
+    sources = retrieve_sources_for_org(request.question, org_id=effective.org_id, roles=effective.roles)
     trace = uuid4().hex
     citations = [SourceCitation(id=s.id,title=s.title,version=s.version) for s in sources]
     if not sources:
@@ -55,19 +67,26 @@ async def training_ask(request: TrainingAskRequest) -> TrainingAskResponse:
                 warnings = ['Generated teaching content requires verification against cited sources.']
             except (ProviderFailure, ValueError) as exc:
                 warnings.append('Training LLM unavailable: ' + getattr(exc,'code','context_budget_exceeded'))
-    memory.append(DEMO_SCOPE, session_id, request.question, answer)
+    memory.append(scope, session_id, request.question, answer)
+    if contains_prompt_injection(request.question):
+        warnings = list(warnings) + ['Potential prompt-injection phrasing treated as untrusted text.']
     return TrainingAskResponse(answer=answer, mode=mode, session_id=session_id,
                                context_id=context_id, citations=citations,
-                               policy_version=demo_company().policy_version,
+                               policy_version=policy_ver,
                                trace_id=trace, warnings=warnings)
 
 
-async def training_review_handoff(request: ReviewHandoffRequest) -> ReviewHandoffResponse:
+async def training_review_handoff(
+    request: ReviewHandoffRequest,
+    principal: PrincipalContext | None = None,
+) -> ReviewHandoffResponse:
     # User-approved, typed, single-hop route; NEVER model-directed autonomous execution.
-    session_id = _session(request.session_id)
-    council = await review_council(request.review)
+    effective = principal or DEMO_PRINCIPAL
+    scope = _scope_for(effective)
+    session_id = _session(scope, request.session_id)
+    council = await review_council(request.review, principal=effective)
     # No code, private prompts or auditor history in the training session memory.
     count = len(council.findings)
     note = f'Revision tecnica {council.mode}: {count} posibles hallazgos locales. Revision humana requerida.'
-    memory.append(DEMO_SCOPE, session_id, 'Solicitud estructurada de revision tecnica', note)
+    memory.append(scope, session_id, 'Solicitud estructurada de revision tecnica', note)
     return ReviewHandoffResponse(session_id=session_id, result=council)

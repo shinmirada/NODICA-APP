@@ -16,7 +16,7 @@ app.add_middleware(
     allow_origins=settings.allowed_origins,
     allow_credentials=False,
     allow_methods=['GET', 'POST'],
-    allow_headers=['Content-Type', 'X-Nodica-Demo-Token'],
+    allow_headers=['Content-Type', 'X-Nodica-Demo-Token', 'Authorization'],
 )
 app.include_router(health_router)
 app.include_router(agents_router)
