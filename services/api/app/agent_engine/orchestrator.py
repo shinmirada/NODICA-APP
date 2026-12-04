@@ -187,6 +187,15 @@ async def review_council(request: ReviewRequest, principal: PrincipalContext | N
     for role in ('security', 'quality'):
         reports.append(by_role.get(role, AgentReport(role=role, status='skipped', error_code='not_delegated_by_core')))
 
+    specialist_issues = [
+        f'{report.role}: {report.status} ({report.error_code or "unknown"})'
+        for report in reports
+        if report.role in selected and report.status != 'completed'
+    ]
+    specialist_warnings = (
+        ['Council incomplete: ' + ', '.join(specialist_issues) + '. Missing auditor results require human review.']
+        if specialist_issues else []
+    )
     payload = _compact_report_payload(base, reports)
     coordinator_context = new_conversation('primary', request_trace_id=base.trace_id, org_id=effective.org_id, task_data={
         'requested_focus': request.focus,
@@ -199,10 +208,10 @@ async def review_council(request: ReviewRequest, principal: PrincipalContext | N
                                    context_id=coordinator_context.invocation_id))
         return CouncilResponse(**base.model_dump(exclude={'mode', 'warnings'}), mode='council',
                                agent_reports=reports, arbiter_summary=decision.content[:2200],
-                               warnings=base.warnings + ['Model observations are not verified findings. Human review is mandatory.'])
+                               warnings=base.warnings + specialist_warnings + ['Model observations are not verified findings. Human review is mandatory.'])
     except ProviderFailure as exc:
         reports.append(AgentReport(role='primary', status='error', error_code=exc.code,
                                    context_id=coordinator_context.invocation_id))
         return CouncilResponse(**base.model_dump(exclude={'mode', 'warnings'}), mode='static_plus_specialists',
                                agent_reports=reports,
-                               warnings=base.warnings + ['Primary synthesis unavailable; evidence retained for review.'])
+                               warnings=base.warnings + specialist_warnings + ['Primary synthesis unavailable; evidence retained for review.'])
