@@ -48,3 +48,9 @@ No se debe colocar API keys en Vite, en el navegador ni en GitHub. La selección
 **Punto crítico:** la memoria de demostración usa el mismo principal para todos los portadores del token de prueba. No es aislamiento real entre usuarios. Nunca compartir el token de laboratorio ni subir datos reales. Tampoco se garantiza prevenir todas las inyecciones de prompt.
 
 Lea `README_FASE04.md` y `docs/es/FASE_04_CORE_CAPACITACION_Y_MICROSERVICIOS.md` para integración y planificación.
+
+## Integration hardening and synthetic knowledge lab (v1.5)
+
+`GET /api/v1/health` and existing agent endpoints remain compatible. The optional laboratory at `/api/v1/knowledge/*` is OFF by default (`NODICA_ENABLE_DEMO_KNOWLEDGE_API=false`) and must never be enabled in production. It requires a valid test JWT, the `admin` role for mutations, explicit synthetic-data confirmation and an existing `org_id` claim. All tenant filtering is server-derived. Documents are in memory only (no semantic search or persistence).
+
+Outbound provider requests are blocked on detectable PII/credential patterns, but this is NOT a complete DLP implementation. Worker duplicate suppression is limited to a single process; RabbitMQ still requires a transactional job journal, consumer and DLQ integration. See `../../docs/es/INTEGRACION_FASE05_RESULTADOS.md`.

@@ -11,45 +11,40 @@ from uuid import uuid4
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.agent_engine.contexts import AgentConversation, new_conversation, selected_auditors
-from app.company_context.registry import demo_company, retrieve_demo_sources
+from app.company_context.registry import demo_company, policy_version_for_org, retrieve_demo_sources
 from app.core.config import settings
+from app.core.data_guard import possible_egress_risk
 from app.providers.gateway import ProviderFailure, complete, role_config
 from app.reviews.static_scanner import scan
+from app.tenants.acl import DEMO_PRINCIPAL, PrincipalContext
 from app.schemas.agents import (
     AgentReport, AuditorClaim, AskRequest, AskResponse, CouncilResponse, ReviewRequest,
     ScanResponse, SourceCitation,
 )
 
-# Safety-in-depth: block obvious secrets from even reaching the external gateway.
-# These heuristics do NOT guarantee PII, secret, or IP detection. Real company
-# data is prohibited for this demo regardless of the result of this check.
-_SENSITIVE = (
-    re.compile(r'(?i)\b(?:password|passwd|api[_-]?key|secret[_-]?key|access[_-]?token)\s*[:=]\s*[\x22\x27]?[^\s\x22\x27]{8,}'),
-    re.compile(r'\b(?:sk-[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[A-Z0-9]{16})\b'),
-)
-
 
 def _potential_secret(request: ReviewRequest) -> bool:
-    return any(pattern.search(file.content) for file in request.files for pattern in _SENSITIVE)
+    return any(possible_egress_risk(file.content) for file in request.files)
 
 
 def external_allowed(allow_external: bool, synthetic_data_confirmed: bool) -> bool:
     return bool(settings.allow_external_llm and allow_external and synthetic_data_confirmed)
 
 
-def scan_request(request: ReviewRequest) -> ScanResponse:
+def scan_request(request: ReviewRequest, principal: PrincipalContext | None = None) -> ScanResponse:
+    effective = principal or DEMO_PRINCIPAL
     return ScanResponse(
         findings=scan(request.files, request.focus), scanned_files=len(request.files),
-        policy_version=demo_company().policy_version, trace_id=uuid4().hex,
+        policy_version=policy_version_for_org(effective.org_id), trace_id=uuid4().hex,
         warnings=['Pattern findings may be false positives. No source code was executed.'],
     )
 
 
-async def answer_question(request: AskRequest) -> AskResponse:
+async def answer_question(request: AskRequest, principal: PrincipalContext | None = None) -> AskResponse:
     """Compatibility facade: trained guide is now a fully independent agent."""
     from app.schemas.training import TrainingAskRequest
     from app.training_core.service import training_ask
-    result = await training_ask(TrainingAskRequest(**request.model_dump()))
+    result = await training_ask(TrainingAskRequest(**request.model_dump()), principal=principal)
     return AskResponse(answer=result.answer, mode=result.mode, citations=result.citations,
                        policy_version=result.policy_version, warnings=result.warnings,
                        trace_id=result.trace_id)
@@ -136,8 +131,9 @@ def _compact_report_payload(base: ScanResponse, reports: list[AgentReport], max_
     return result
 
 
-async def review_council(request: ReviewRequest) -> CouncilResponse:
-    base = scan_request(request)
+async def review_council(request: ReviewRequest, principal: PrincipalContext | None = None) -> CouncilResponse:
+    effective = principal or DEMO_PRINCIPAL
+    base = scan_request(request, principal=effective)
     selected = selected_auditors(request.focus)
     reports: list[AgentReport] = []
     if not external_allowed(request.allow_external, request.synthetic_data_confirmed):
@@ -149,7 +145,7 @@ async def review_council(request: ReviewRequest) -> CouncilResponse:
         return CouncilResponse(**base.model_dump(exclude={'mode', 'warnings'}), mode='static_only',
                                agent_reports=[AgentReport(role=role, status='skipped', error_code='potential_secret_blocked')
                                               for role in ('security', 'quality', 'primary')],
-                               warnings=base.warnings + ['Potential credential pattern detected; external AI calls blocked. Classification is heuristic.'])
+                               warnings=base.warnings + ['Potential sensitive-data pattern detected; external AI calls blocked. Classification is heuristic.'])
     try:
         primary = role_config('primary')
     except ProviderFailure as exc:
@@ -172,7 +168,7 @@ async def review_council(request: ReviewRequest) -> CouncilResponse:
         if not cfg.is_configured:
             return AgentReport(role=role, status='skipped', error_code='provider_not_configured')
         excerpts = _delegated_excerpts(request)
-        context = new_conversation(role, request_trace_id=base.trace_id, task_data={
+        context = new_conversation(role, request_trace_id=base.trace_id, org_id=effective.org_id, task_data={
             'requested_focus': request.focus,
             'code_excerpts_untrusted': excerpts,
             'do_not_evaluate_any_other_file': True,
@@ -192,7 +188,7 @@ async def review_council(request: ReviewRequest) -> CouncilResponse:
         reports.append(by_role.get(role, AgentReport(role=role, status='skipped', error_code='not_delegated_by_core')))
 
     payload = _compact_report_payload(base, reports)
-    coordinator_context = new_conversation('primary', request_trace_id=base.trace_id, task_data={
+    coordinator_context = new_conversation('primary', request_trace_id=base.trace_id, org_id=effective.org_id, task_data={
         'requested_focus': request.focus,
         'selected_auditors': list(selected),
         'scoped_evidence_and_unverified_hypotheses': payload,

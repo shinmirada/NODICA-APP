@@ -1,0 +1,26 @@
+{
+  "name": "NÓDICA",
+  "release": "v1.5-merged-working-tree",
+  "date": "2026-12-02",
+  "sources": [
+    "recuerdo zip donde quedamos .zip (Phase 04 base)",
+    "NODICA-APP.zip (feature/agents snapshot)",
+    "hackathontos.zip (advanced frontend)"
+  ],
+  "backend_baseline_tests": 67,
+  "integrated_backend_tests": 77,
+  "backend_python_compilation": "passed",
+  "fastapi_openapi": "generated",
+  "frontend_source_preserved_from_prior_upload": true,
+  "frontend_rebuild_in_current_environment": "not verified; npm dependency install unavailable",
+  "production_ready": false,
+  "limits": [
+    "heuristic PII detection",
+    "JWT HS256 is not OIDC/JWKS",
+    "no persistent vector RAG",
+    "no durable multi-worker idempotency",
+    "no connected RabbitMQ consumer",
+    "web remains demo, not wired to API"
+  ],
+  "file_count_excluding_manifest": 140
+}

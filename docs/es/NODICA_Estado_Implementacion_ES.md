@@ -1,3 +1,5 @@
+> **Actualización:** este estado histórico (v1.3) fue superado por la integración local de diciembre. Para el estado validado, consultar [INTEGRACION_FASE05_RESULTADOS.md](INTEGRACION_FASE05_RESULTADOS.md). No implica despliegue en GitHub.
+
 # NÓDICA | Estado de implementación y contratos — revisión 1.3
 
 **Fecha de corte: 23 de noviembre de 2026.** Material para colaboradores y terceros. Este documento distingue hechos comprobados, código entregado como paquete y funcionalidades planificadas. No afirma que todos los componentes estén fusionados en `main`.

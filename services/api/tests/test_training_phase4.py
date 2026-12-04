@@ -52,6 +52,7 @@ def test_training_injection_cannot_change_role_or_system_prompt():
 
 def test_training_has_independent_provider_and_no_implicit_egress(monkeypatch):
     import app.training_core.service as training
+    monkeypatch.setattr(training, 'settings', SimpleNamespace(allow_external_llm=False))
     async def forbidden(*args,**kwargs): raise AssertionError('should never contact an LLM')
     monkeypatch.setattr(training,'complete',forbidden)
     resp=client.post('/api/v1/training/ask',headers=HEADERS,json={'question':'Como solicito permisos?','allow_external':True,'synthetic_data_confirmed':True})

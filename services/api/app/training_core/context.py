@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from uuid import uuid4
 
-from app.company_context.registry import demo_company, Source
+from app.company_context.registry import approved_rules_for_org, demo_company, policy_version_for_org, Source
 
 _TRAINING_PROMPT = Path(__file__).parent / 'prompts' / 'training.md'
 _CURRICULUM = Path(__file__).parent / 'curriculum.json'
@@ -26,12 +26,12 @@ def training_curriculum() -> dict:
     return json.loads(_CURRICULUM.read_text(encoding='utf-8'))
 
 
-def make_training_context(question: str, sources: list[Source], history: list[dict[str, str]], trace_id: str) -> TrainingContext:
-    company = demo_company()
-    # Server-owned company policy is trusted in this synthetic demo, not user-editable.
+def make_training_context(question: str, sources: list[Source], history: list[dict[str, str]], trace_id: str, *, org_id: str | None = None) -> TrainingContext:
+    effective_org = org_id or demo_company().organization_id
+    # Only server-owned policy for the authenticated org can enter system instructions.
     trusted = (_TRAINING_PROMPT.read_text(encoding='utf-8') + '\n'
-               + 'SERVER APPROVED POLICY VERSION: ' + company.policy_version + '\n'
-               + '\n'.join('- '+r for r in company.operational_rules))
+               + 'SERVER APPROVED POLICY VERSION: ' + policy_version_for_org(effective_org) + '\n'
+               + '\n'.join('- '+r for r in approved_rules_for_org(effective_org)))
     payload = {
         'task': 'Teach and answer the learner based on approved material.',
         'trace_id':trace_id,

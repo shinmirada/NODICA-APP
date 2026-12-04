@@ -17,4 +17,4 @@ class HealthResponse(BaseModel):
 @router.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """Readiness response, without claiming AI capabilities."""
-    return HealthResponse(status="ok", service="nodica-api", version="0.3.0", environment=settings.environment)
+    return HealthResponse(status="ok", service="nodica-api", version="0.4.0", environment=settings.environment)

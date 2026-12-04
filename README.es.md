@@ -1,115 +1,96 @@
 # NÓDICA · Plataforma empresarial de agentes de IA
 
-**Estado (23-11-2026):** `main` conserva el esqueleto original; `feature/frontend` contiene el prototipo React navegable (commit `40875f6`); la **fase 04 del backend se distribuye como ZIP para integrar en `feature/backend`**, con Learning Core, Code Core y dos auditores de demostración. La unión React↔API, autenticación empresarial, ACL y RAG semántico siguen pendientes. La existencia del paquete no acredita que ya se haya hecho el commit.
+**Estado del paquete integrado:** 2 de diciembre de 2026 · **Base de revisión para Git** · **NO lista para producción ni fusionada automáticamente a GitHub**.
 
-> **Idioma:** Español (este documento) · **Language:** [English](README.md)
+> Este ZIP une el **frontend avanzado React** entregado por el equipo visual con el backend de la fase 04 y la rama `feature/agents`, después de aplicar correcciones de seguridad y pruebas. No incluye `.git` ni dependencias instaladas; es una copia de trabajo, no un commit.
+>
+> English: [README.md](README.md).
 
-NÓDICA propone una plataforma que acompaña a colaboradores nuevos, responde preguntas apoyándose en documentación autorizada de su empresa y ayuda a revisar código con evidencia verificable. El valor propio es un **sistema de agentes orquestados en Python**, basado en modelos ya existentes: **no** es un LLM entrenado desde cero.
+## Qué hace NÓDICA
 
-## Estado actualizado por área
+NÓDICA es una plataforma de **cuatro roles de IA**, creada mediante orquestación Python y modelos externos opcionales. **No se entrenó un LLM desde cero**:
 
-| Parte | Evidencia actual | Pendiente |
+- **Learning Core:** guía de capacitación con currículo y memoria temporal propia; no comparte su historial con los auditores.
+- **Code Core:** coordinador de revisiones técnicas; decide qué auditores convocar y exige revisión humana.
+- **Auditor de seguridad y auditor de calidad:** contextos independientes, extractos acotados y evidencias revisables.
+- **Datos de empresa:** el backend deriva el ámbito organizacional del token, aplica permisos antes de recuperar documentos sintéticos y separa las políticas de la empresa demo de otras organizaciones.
+
+## Estado verificable (NO confundir demo con producción)
+
+| Componente | Disponible | Límite actual |
 | --- | --- | --- |
-| Frontend | Navegación React/TypeScript, cinco módulos, Monaco, reportes y paneles de demostración (`feature/frontend`) | Conexión a FastAPI, permisos reales, persistencia de empresa |
-| Backend | ZIP fase 04: Learning Core propio + Code Core + dos auditores, pruebas locales con datos sintéticos | Integración en rama, OIDC/ACL, RAG semántico, consumidor RabbitMQ |
-| Infraestructura | Contratos tipados, publisher y Compose RabbitMQ de desarrollo opcional | Gateway productivo, DLQ, colas operativas, monitoreo y seguridad de producción |
+| Web: React, TS, Vite, Tailwind, Monaco | Prototipo navegable avanzado en `apps/web/` | Flujos y datos simulados; no enlazados todavía con la API |
+| FastAPI / Swagger | API y pruebas automatizadas | Desarrollo local |
+| Code Core + auditores | Reglas locales y orquestación con adaptador de modelos | Modelos externos apagados sin autorización y claves; no hubo llamadas reales en las pruebas |
+| Learning Core | Conversación temporal, currículo demo y delegación tipada | No hay memoria persistente ni aprendizaje personalizado corporativo |
+| JWT HS256 / RBAC / ámbito de empresa | Base local con validaciones | No es OIDC/JWKS, SSO ni auditoría formal de seguridad |
+| Filtro de egreso | Bloqueo heurístico de credenciales y direcciones de correo | No sustituye clasificación DLP ni garantiza bloquear todos los datos personales |
+| Conocimiento documental | Búsqueda léxica y control de acceso por rol/organización; API de laboratorio opcional | No hay embeddings, vector DB ni documentos persistentes |
+| Worker de demostración | Mitigación concurrente por `job_id` en un proceso | No hay deduplicación duradera entre procesos ni consumidor RabbitMQ conectado |
+| RabbitMQ / gateway | Compose local y especificaciones | Sin despliegue productivo |
 
-Ver [estado detallado](docs/es/NODICA_Estado_Implementacion_ES.md) y [guía segura de actualización](docs/es/GUIA_ACTUALIZACION_DOCUMENTAL_ES.md).
+## Requisitos
 
-## Arquitectura inicial (referencia histórica del esqueleto)
+Python **3.12+**, Node.js **22** (o versión compatible con los paquetes del frontend), npm, Git. Internet para instalar dependencias. No necesitas Docker ni claves de IA para las pruebas iniciales.
 
-| Capa | Ruta | Tecnología | Estado |
-| --- | --- | --- | --- |
-| Interfaz | `apps/web/` | React, TypeScript, Vite, Tailwind | Panel base y estado real de la API |
-| API | `services/api/` | Python 3.12+, FastAPI | `/health` y `/api/v1/health` |
-| Agentes | `services/api/app/agent_engine/` | Python; LangGraph opcional | Solo estructura |
-| Proveedores | `services/api/app/providers/` | Futuras APIs DeepSeek/Qwen | Solo estructura, sin llamadas |
-| Conocimiento | `services/api/app/retrieval/` | Futuro PostgreSQL/pgvector | Solo estructura |
-| Trabajos | `services/worker/` | RabbitMQ futuro (dev publisher opcional en ZIP fase 04) | Solo estructura |
-| Contratos | `packages/contracts/` | Esquemas de API | JSON de salud de ejemplo |
-| Infraestructura | `infra/`, `compose.yaml` | Docker Compose | Dos servicios de desarrollo |
+### Backend — Git CMD (Windows)
 
-Los documentos de `docs/` definen el producto objetivo; **no** describen una plataforma ya desplegada ni contienen datos corporativos reales.
+Desde la raíz de la carpeta descomprimida:
 
-> Los siguientes comandos arrancan los archivos **presentes en la rama que tengas activa**. Para usar rutas de agentes fase 04, incorpora primero el ZIP de backend; para ver la demo ampliada, usa `feature/frontend`.
-
-## Inicio rápido en Windows PowerShell
-
-Requisitos: **Node.js 22.12+**, npm, **Python 3.12+**, Git.
-
-**Terminal 1 — API:**
-
-```powershell
-cd services/api
+```cmd
+cd services\api
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.venv\Scripts\python.exe -m pytest -q
+set "NODICA_DEMO_TOKEN=TOKEN_ALEATORIO_LOCAL_SIN_PUBLICAR"
+set "NODICA_ALLOW_EXTERNAL_LLM=false"
+set "NODICA_ENABLE_DEMO_KNOWLEDGE_API=false"
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Si `py -3.12` no está disponible y tienes Python 3.12 o superior, usa `python -m venv .venv`.
+Genera antes un token seguro mediante `.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"` y copia el resultado **solo en tu terminal**. Abre `http://127.0.0.1:8000/docs` y usa **Authorize** (`X-Nodica-Demo-Token`) en rutas demo. Salud pública: `/api/v1/health`.
 
-**Terminal 2 — interfaz:**
+### Frontend — otra terminal
 
-```powershell
-cd apps/web
-npm install
+```cmd
+cd apps\web
+npm ci
+npm run build
 npm run dev
 ```
 
-Interfaz: <http://localhost:5173> · API: <http://localhost:8000/api/v1/health> · Swagger: <http://localhost:8000/docs>.
+Abre la dirección que indique Vite, normalmente `http://127.0.0.1:5173`. **Verás simulaciones locales; no se activará automáticamente el backend.**
 
-**Opción Docker:**
+## Endpoints
 
-```bash
-docker compose up --build
-```
+| Método y ruta | Función |
+| --- | --- |
+| `GET /api/v1/health` | Estado |
+| `GET /api/v1/agents/status` | Agentes configurados, sin secretos |
+| `POST /api/v1/training/ask` | Guía y sesión temporal |
+| `POST /api/v1/training/delegate-review` | Delegación explícita al Core |
+| `POST /api/v1/reviews/scan` | Escaneo estático |
+| `POST /api/v1/reviews/council` | Coordinación con auditores independientes |
+| `POST /api/v1/knowledge/documents` | Laboratorio de documentos (apagado por defecto, JWT admin, datos sintéticos) |
+| `GET /api/v1/knowledge/search` | Consulta de materiales de laboratorio por permisos |
+| `POST /api/v1/knowledge/retire` | Retirar una versión sintética (JWT admin) |
 
-Para detenerlo: `docker compose down`. No se levantan bases de datos ni modelos de IA en esta base inicial.
+La API de laboratorio requiere `NODICA_ENABLE_DEMO_KNOWLEDGE_API=true` en **desarrollo**, un JWT HS256 de laboratorio correctamente emitido y `synthetic_data_confirmed=true`. **Nunca uses documentos privados reales**: el almacenamiento es temporal y los filtros son heurísticos.
 
-## Comprobaciones
+## Lecturas para continuar
 
-```bash
-cd services/api && python -m pytest
-cd apps/web && npm run build
-```
+- [Informe de integración, correcciones y pruebas](docs/es/INTEGRACION_FASE05_RESULTADOS.md)
+- [Guía del compañero / relevo técnico](docs/es/NODICA_Guia_Fusion_Y_Continuidad_v1.5.docx)
+- [Arquitectura anterior](docs/es/NODICA_Arquitectura_Tecnica_ES.md)
+- [Estado documentado en inglés](docs/en/INTEGRATION_PHASE05_STATUS.md)
+- [Instrucciones de agentes](AGENTS.md)
 
-## Organización del repositorio
+## Prioridades siguientes
 
-```text
-apps/web/                Frontend React y sistema visual
-services/api/app/        FastAPI y módulos futuros de agentes
-services/worker/         Futuro procesamiento asíncrono
-packages/contracts/      Contratos entre aplicaciones
-infra/                   Configuración y documentación operativa
-assets/                  Recursos visuales propios o autorizados
-samples/                 Datos sintéticos de demostración
-docs/es/                 Documentación en español
-docs/en/                 Documentación en inglés
-.github/workflows/       Pruebas automáticas en CI
-AGENTS.md                Reglas para asistentes de programación
-CONTRIBUTING.md          Ramas, cambios y pull requests
-SECURITY.md              Seguridad y reporte de problemas
-```
+1. **P0:** despliegue seguro, OIDC/JWKS, identidad y permisos verificables con múltiples trabajadores y persistencia.
+2. **P0:** pruebas adversariales, auditoría de prompt injection y control de egreso; no enviar código privado a proveedores sin autorización contractual.
+3. **P1:** integrar frontend ↔ FastAPI (manteniendo los contratos), separar el enorme componente `App.tsx` y crear pruebas E2E.
+4. **P1:** RAG vectorial con ACL de documentos y versiones, persistencia cifrada y retención.
+5. **P2:** consumidor RabbitMQ real, reintentos durables, DLQ y transacciones de idempotencia; métricas, cuota monetaria real y gateway TLS.
 
-## Evolución prevista (independiente del prototipo local)
-
-1. **P0:** empresas, roles y documentos sintéticos autorizados; RAG con citas y mentor de incorporación.
-2. **P0:** revisión de código con pruebas estáticas, dos jueces, árbitro y confirmación humana.
-3. **P1:** memoria delimitada, panel administrativo, auditoría y cuotas.
-4. **P2:** más proveedores, inferencia privada y experimento opcional de LoRA/QLoRA.
-
-El archivo `.env.example` de la raíz documenta variables futuras; esta base no lo carga automáticamente en FastAPI ni Vite. Define variables en la terminal o en Docker Compose cuando corresponda.
-
-Los proveedores de IA serán configurables; que una API ofrezca planes gratuitos no garantiza privacidad, disponibilidad o uso ilimitado.
-
-## Documentación
-
-- [`docs/es/`](docs/es/): documentación de producto y diseño en español.
-- [`docs/en/`](docs/en/): technical documentation in English.
-- [`AGENTS.md`](AGENTS.md): reglas vinculantes para asistentes de programación.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): flujo de trabajo del equipo.
-
-## Licencia
-
-No se ha elegido todavía una licencia de código abierto. Hasta incorporar un archivo `LICENSE`, no se concede permiso general de reutilización del código ni de los recursos visuales. Se respetarán las licencias de dependencias y modelos de terceros.
+**Advertencia:** los proveedores DeepSeek/Qwen son adaptadores configurables no certificados con cuentas reales. Las pruebas funcionan sin llamadas externas. La IA puede equivocarse y sus hallazgos nunca sustituyen una revisión humana.

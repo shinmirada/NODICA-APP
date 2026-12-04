@@ -42,6 +42,22 @@ def scan(files: list[ReviewFile], focus: str = 'full') -> list[Finding]:
                         confidence='pattern_match_unverified',
                     ))
                     break
+        # Simple bounded quality hint for the existing synthetic TypeScript demo.
+        # This is a heuristic warning, NOT a proof that division by zero is reachable.
+        if focus != 'security' and file.path.endswith(('.ts', '.tsx', '.js', '.jsx')):
+            lines = file.content.splitlines()
+            for line_number, source in enumerate(lines, start=1):
+                if re.search(r'\breturn\s+total\s*/\s*values\.length\b', source) and re.search(r'\bvalues\.reduce\s*\(', file.content):
+                    results.append(Finding(
+                        id=hashlib.sha256(f'{file.path}:{line_number}:empty-average'.encode()).hexdigest()[:12],
+                        file=file.path, line=line_number, category='quality',
+                        rule='possible-empty-average', severity=Severity.medium,
+                        evidence=_mask_evidence(source),
+                        description='Possible division by zero if values is an empty array.',
+                        mitigation='Define the empty-array behavior and add a guard and a test case.',
+                        confidence='pattern_match_unverified',
+                    ))
+                    break
         if file.path.endswith('.py'):
             # Syntax is parsed but never compiled or executed.
             try:
