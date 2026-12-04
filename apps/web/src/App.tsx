@@ -62,6 +62,8 @@ import {
   type Role,
 } from "./data";
 import type { editor } from "monaco-editor";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   askTraining, reviewCode, getAgentsStatus,
   type TrainingSource, type CouncilResponse, type AgentStatus,
@@ -1256,7 +1258,15 @@ export default function App() {
                             {m.error ? "Error de conexión" : m.mode === "llm" ? "Respuesta con LLM" : m.mode === "blocked_local" ? "Bloqueada por seguridad" : m.mode ? "Respuesta del backend local" : "Historial simulado"}
                           </Badge>
                         </div>
-                        <p style={{ whiteSpace: "pre-line" }}>{m.answer}</p>
+                        <div className="ai-markdown">
+                          <Markdown
+                            remarkPlugins={[remarkGfm]}
+                            skipHtml
+                            components={{ img: () => null }}
+                          >
+                            {m.answer}
+                          </Markdown>
+                        </div>
                         {m.citations && m.citations.length > 0 && (
                           <div className="citation-wrap">
                             <span className="small-heading">FUENTES DEVUELTAS POR LA API</span>
@@ -1329,7 +1339,7 @@ export default function App() {
                 rows={2}
                 disabled={busy}
               />
-              <div className="row wrap" style={{ gap: 12, padding: "8px 0" }}>
+              <div className="consent-options">
                 <label><input type="checkbox" checked={syntheticConfirmed} onChange={(event) => setSyntheticConfirmed(event.target.checked)}/> Solo datos totalmente sintéticos</label>
                 <label><input type="checkbox" checked={externalTraining} onChange={(event) => setExternalTraining(event.target.checked)}/> Permitir LLM externo para esta conversación</label>
               </div>
@@ -1414,7 +1424,7 @@ export default function App() {
           <ShieldCheck size={18}/>
           <p>Revisión real por FastAPI: el análisis local ejecuta reglas estáticas sin correr tu código. Para usar modelos externos, confirma que el contenido sea totalmente ficticio y activa la opción de abajo.</p>
         </div>
-        <div className="row wrap" style={{ marginBottom: 16, gap: 16 }}>
+        <div className="consent-options review-consent-options">
           <label><input type="checkbox" checked={syntheticConfirmed} onChange={(event) => setSyntheticConfirmed(event.target.checked)}/> Confirmo que solo usaré contenido sintético autorizado</label>
           <label><input type="checkbox" checked={externalReview} onChange={(event) => setExternalReview(event.target.checked)}/> Solicitar auditores con LLM externo (si está configurado)</label>
         </div>
