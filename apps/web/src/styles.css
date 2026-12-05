@@ -740,6 +740,54 @@ main {
   border-color: #d7eee2;
   color: #216a4c;
 }
+
+/* Resumen de Code Core: formato legible en Evidencias y Reporte tecnico. */
+.code-core-summary {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.code-core-summary > strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.code-core-markdown {
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.code-core-markdown p {
+  margin: 0 0 8px;
+  white-space: normal;
+}
+.code-core-markdown > :last-child { margin-bottom: 0; }
+.code-core-markdown ul,
+.code-core-markdown ol {
+  padding-left: 22px;
+  margin: 6px 0 9px;
+}
+.code-core-markdown ul { list-style: disc; }
+.code-core-markdown ol { list-style: decimal; }
+.code-core-markdown li { margin-bottom: 3px; }
+.code-core-markdown :not(pre) > code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: #e7eefc;
+  overflow-wrap: anywhere;
+}
+.code-core-markdown pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 9px;
+  margin: 8px 0;
+  border-radius: 6px;
+  background: #182338;
+  color: #f2f5ff;
+}
+.code-core-markdown pre code {
+  background: transparent;
+  color: inherit;
+  white-space: pre;
+}
 .notice .row {
   margin-top: 10px;
 }

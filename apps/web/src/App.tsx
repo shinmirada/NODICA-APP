@@ -700,7 +700,17 @@ export default function App() {
           </section>
         ))}
         {report.arbiter_summary && (
-          <div className="notice info"><Sparkles size={18}/><p><strong>Resumen Code Core:</strong> {report.arbiter_summary}</p></div>
+          <div className="notice info">
+            <Sparkles size={18} />
+            <div className="code-core-summary">
+              <strong>Resumen Code Core:</strong>
+              <div className="code-core-markdown">
+                <Markdown remarkPlugins={[remarkGfm]} skipHtml components={{ img: () => null }}>
+                  {report.arbiter_summary}
+                </Markdown>
+              </div>
+            </div>
+          </div>
         )}
         <details className="details">
           <summary>Estado real de los agentes y advertencias</summary>
