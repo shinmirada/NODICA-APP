@@ -1,4 +1,6 @@
-> **ACTUALIZACIÓN VIGENTE (v1.3, 23 de noviembre de 2026):** frontend ampliado publicado en su rama, backend fase 04 entregado como paquete de demostración, integración full-stack y seguridad empresarial aún pendientes. Véase la adenda al final y [estado de implementación](NODICA_Estado_Implementacion_ES.md). Las secciones que describen el producto final son objetivos, no servicios desplegados.
+> **DOCUMENTO HISTÓRICO — NO REPRESENTA EL ESTADO VIGENTE DEL MVP (5 de diciembre de 2026).** Registra una fase anterior o una propuesta. Consulta el [estado verificado del MVP](ESTADO_ACTUAL_MVP.md) para conocer las funciones integradas. Los planes y pasos de importación antiguos no acreditan servicios empresariales implementados.
+
+> **CORTE HISTÓRICO (v1.3, 23 de noviembre de 2026):** frontend ampliado publicado en su rama, backend fase 04 entregado como paquete de demostración, integración full-stack y seguridad empresarial aún pendientes. Véase la adenda al final y [estado de implementación](NODICA_Estado_Implementacion_ES.md). Las secciones que describen el producto final son objetivos, no servicios desplegados.
 
 **DOCUMENTO 02 / UI UX Y SISTEMA VISUAL**
 

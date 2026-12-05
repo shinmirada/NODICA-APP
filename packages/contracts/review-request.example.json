@@ -1,0 +1,8 @@
+{
+  "files": [
+    {"path": "src/demo.py", "content": "user_input = input()\nresult = eval(user_input)"}
+  ],
+  "focus": "full",
+  "allow_external": false,
+  "synthetic_data_confirmed": false
+}

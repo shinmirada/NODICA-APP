@@ -1,0 +1,33 @@
+{
+  "organization_id": "demo-only",
+  "organization_name": "Organizacion Demostracion (ficticia)",
+  "policy_version": "demo-1",
+  "classification": "synthetic-public-demo",
+  "operational_rules": [
+    "No ejecutar codigo subido por los usuarios.",
+    "No publicar, editar ni desplegar automaticamente cambios.",
+    "Todas las vulnerabilidades reportadas requieren verificacion humana.",
+    "No transmitir informacion confidencial o personal a proveedores externos.",
+    "Mantener la distincion entre hecho verificado e hipotesis de auditoria."
+  ],
+  "sources": [
+    {
+      "id": "demo-onboarding-1",
+      "title": "Guia de bienvenida ficticia",
+      "version": "1.0",
+      "text": "Al comenzar en la empresa de demostracion, revisa el codigo de conducta, solicita permisos minimos al equipo encargado y sigue tu ruta de capacitacion. Nunca compartas contrasenas."
+    },
+    {
+      "id": "demo-security-1",
+      "title": "Politica de desarrollo seguro ficticia",
+      "version": "1.0",
+      "text": "Las revisiones de codigo requieren pruebas reproducibles, evidencia de archivo y linea, analisis estatico y aprobacion humana antes de fusionar cambios. No ejecutes codigo de terceros sin aislamiento."
+    },
+    {
+      "id": "demo-privacy-1",
+      "title": "Politica de datos ficticia",
+      "version": "1.0",
+      "text": "No se pueden enviar datos personales ni codigo confidencial a proveedores externos. Los ejemplos de desarrollo deben ser sinteticos y los accesos deben cumplir el principio de menor privilegio."
+    }
+  ]
+}

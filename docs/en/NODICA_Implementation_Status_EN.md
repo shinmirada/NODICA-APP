@@ -1,3 +1,7 @@
+> **HISTORICAL RECORD — NOT THE CURRENT MVP STATUS (December 5, 2026).** This document captures a prior phase or proposed architecture. For what is integrated today, use the [verified MVP status](CURRENT_MVP_STATUS.md). Planned controls and prior integration instructions must not be presented as shipped enterprise features.
+
+> **Update:** this historical v1.3 status predates the December local integration. See [INTEGRATION_PHASE05_STATUS.md](INTEGRATION_PHASE05_STATUS.md) for tested integrated code. No GitHub merge is implied.
+
 # NÓDICA | Implementation status and contracts — revision 1.3
 
 **Snapshot: November 23, 2026.** External-facing documentation. This distinguishes confirmed build results, delivered-but-not-necessarily-merged files, and future work; it does not claim that all components have landed on `main`.

@@ -1,0 +1,13 @@
+{
+  "review": {
+    "files": [
+      {
+        "path": "src/demo.py",
+        "content": "value = eval(input())"
+      }
+    ],
+    "focus": "security",
+    "allow_external": false,
+    "synthetic_data_confirmed": false
+  }
+}

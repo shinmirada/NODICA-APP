@@ -1,0 +1,20 @@
+# OPTIONAL local development only; not included in default compose.yaml.
+# Launch from repository root: docker compose -f infra/rabbitmq/compose.rabbitmq.dev.yml up -d
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - '127.0.0.1:5672:5672'
+      - '127.0.0.1:15672:15672'
+    environment:
+      RABBITMQ_DEFAULT_USER: ${NODICA_RABBITMQ_USER:?Set NODICA_RABBITMQ_USER for local demo}
+      RABBITMQ_DEFAULT_PASS: ${NODICA_RABBITMQ_PASSWORD:?Set NODICA_RABBITMQ_PASSWORD for local demo}
+    volumes:
+      - nodica_rabbitmq_dev:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 15s
+      timeout: 6s
+      retries: 8
+volumes:
+  nodica_rabbitmq_dev:

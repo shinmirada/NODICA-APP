@@ -1,11 +1,13 @@
-> **CURRENT UPDATE (v1.3, November 23, 2026):** the advanced frontend is published on its feature branch, the phase-04 backend is delivered as a synthetic demo package, and full-stack integration / enterprise controls are pending. See the addendum below and [implementation status](NODICA_Implementation_Status_EN.md). Earlier target-state sections are design intentions, not a deployed system.
-
 ---
 title: "NÓDICA | Technical Analysis and Architecture"
 subtitle: "Enterprise multi-agent platform for onboarding, contextual assistance and evidence-based code review"
 author: "NÓDICA · Product Engineering"
 date: "November 2026"
 ---
+
+> **HISTORICAL RECORD — NOT THE CURRENT MVP STATUS (December 5, 2026).** This document captures a prior phase or proposed architecture. For what is integrated today, use the [verified MVP status](CURRENT_MVP_STATUS.md). Planned controls and prior integration instructions must not be presented as shipped enterprise features.
+
+> **HISTORICAL UPDATE (v1.3, November 23, 2026):** the advanced frontend is published on its feature branch, the phase-04 backend is delivered as a synthetic demo package, and full-stack integration / enterprise controls are pending. See the addendum below and [implementation status](NODICA_Implementation_Status_EN.md). Earlier target-state sections are design intentions, not a deployed system.
 
 > **Document status:** independent product and system design specification, revision 1.3. NÓDICA is in the pre-MVP phase. The architecture, RAG, identity controls, specialist agents, code-review workflow and fine-tuning discussed below are **intended capabilities**, not implemented features in the starter repository.
 

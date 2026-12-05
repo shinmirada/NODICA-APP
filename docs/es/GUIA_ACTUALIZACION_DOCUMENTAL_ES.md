@@ -1,3 +1,5 @@
+> **DOCUMENTO HISTÓRICO — NO REPRESENTA EL ESTADO VIGENTE DEL MVP (5 de diciembre de 2026).** Registra una fase anterior o una propuesta. Consulta el [estado verificado del MVP](ESTADO_ACTUAL_MVP.md) para conocer las funciones integradas. Los planes y pasos de importación antiguos no acreditan servicios empresariales implementados.
+
 # Guía segura de actualización documental · NÓDICA revisión 1.3
 
 **Este ZIP incluye únicamente documentación y reglas de contribución.** No contiene `apps/web/`, código Python ni archivos de dependencias. Si quieres instalar también la fase 04 del backend, utiliza por separado el paquete de fase 04, siguiendo su propio `README_FASE04.md`. La versión documental se puede instalar sin ese backend, pero **no significa que ya esté fusionado**.

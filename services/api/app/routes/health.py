@@ -1,4 +1,4 @@
-"""Health endpoint: the only operational product API in this starter."""
+"""Health endpoint: the public liveness route; other endpoints are synthetic and guarded."""
 from fastapi import APIRouter
 from pydantic import BaseModel
 
@@ -17,4 +17,4 @@ class HealthResponse(BaseModel):
 @router.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     """Readiness response, without claiming AI capabilities."""
-    return HealthResponse(status="ok", service="nodica-api", version="0.1.0", environment=settings.environment)
+    return HealthResponse(status="ok", service="nodica-api", version="0.4.0", environment=settings.environment)

@@ -1,117 +1,91 @@
-# NÓDICA · Enterprise Agent Platform
+# NÓDICA — Enterprise AI Agent Platform
 
-**Status (2026-11-23):** `main` remains the original starter; `feature/frontend` contains the interactive React prototype (commit `40875f6`); the **phase-04 backend is distributed as a separate ZIP for `feature/backend`**, implementing a synthetic-demo Learning Core, Code Core and two reviewers. React↔API integration, enterprise authentication/ACL and semantic RAG are pending. Package delivery alone does not prove a Git commit or deployment.
+**Hackathon MVP · SLAY HACKS 2026**
 
-> **Idioma:** [Español](README.es.md) · **Language:** English (this document)
+**Status:** Integrated React + FastAPI prototype; tested locally with synthetic data. **Not production-ready.**
 
-NÓDICA proposes an enterprise AI agent platform to guide employee onboarding, answer questions using **authorized company knowledge**, and support developer code reviews with traceable evidence. Its differentiator is a Python-based **agent orchestration layer** built around existing foundation models; it is **not** a new LLM trained from scratch.
+**Working branch:** [`integration/nodica-v1.5`](https://github.com/shinmirada/NODICA-APP/tree/integration/nodica-v1.5)
 
-## Current workstream status
+[Español](README.es.md) · [Judge demo guide (English)](docs/en/JUDGE_DEMO_GUIDE.md) · [Guía de evaluación (español)](docs/es/GUIA_DEMOSTRACION_JUECES.md)
 
-| Workstream | Evidence | Not yet available |
+[Current verified MVP status](docs/en/CURRENT_MVP_STATUS.md) · [Documentation index](docs/en/README.md) · [Spanish status](docs/es/ESTADO_ACTUAL_MVP.md)
+
+**Publication provenance:** this MVP was developed on `integration/nodica-v1.5`. Its publication on `main` is managed through a reviewed pull request; consult the commit history to identify the current default-branch version. Historical phase documents remain in `docs/` and do not supersede the verified MVP status.
+
+## What is NÓDICA?
+
+NÓDICA explores how coordinated AI agents can support two different workplace tasks in one interface:
+
+- **Learning Core:** an independent assistant for employee onboarding and company policies. It retrieves approved synthetic reference excerpts and may use a configured LLM to explain them with citations. It can decline to provide unsupported details. Spanish and English are supported.
+- **Code Core:** a read-only source review workflow combining deterministic static patterns with optional reviews from independent **Security** and **Quality** auditors. A **Primary** agent synthesizes their reports. The UI shows supporting evidence, model status and warnings; **humans record the final decision**.
+
+The frontend is built with **React, TypeScript, Vite and Monaco**; the API uses **Python, FastAPI and Pydantic**. Approved external providers can be configured on the backend, including Groq. Separate API keys per role do **not** create additional free quota for a shared provider organization.
+
+## Working features and boundaries
+
+| Feature | MVP behavior | Important boundary |
 | --- | --- | --- |
-| Web | React demo with five learning modules, Monaco, reports and simulated administration on `feature/frontend` | FastAPI integration and authenticated roles |
-| API | Phase-04 ZIP with independent Learning/Code Cores and two reviewers, synthetic local code/tests | Backend commit verification, production identity, semantic RAG and queue consumer |
-| Operations | Typed queue contracts, optional dev publisher and RabbitMQ Compose | Production gateway, DLQ, reliable workers, observability |
+| Home / onboarding | Five-module guided learning path; browser-local progress | No server-side learner account sync |
+| AI assistant | FastAPI `/api/v1/training/ask`, citations, session continuity, guarded external LLM | Only approved reference sources; may abstain; no semantic RAG |
+| Code review | FastAPI `/api/v1/reviews/council`, static findings, optional agent council, technical report | Does not execute or patch uploaded code; AI observations require verification |
+| Human decision | Confirm/dismiss with a recorded reason and visible history | Demo decisions are stored in browser-local state, not a formal audit ledger |
+| Documents / administration | Interactive local library, policy and organization screens; live agent status | Many administrative edits remain local-only, without enterprise server sync |
+| Language | English-first interface and Spanish selector; language-aware API requests | Existing historical sessions and static source titles can retain original language |
 
-See the [current status](docs/en/NODICA_Implementation_Status_EN.md) and [safe update instructions](docs/en/SAFE_DOCUMENTATION_UPDATE_EN.md).
+The `GET /api/v1/agents/status` endpoint reports configuration; **configured does not guarantee the provider is reachable or has available quota**. No OIDC/SSO, production tenant isolation, durable messaging, authenticated enterprise document ingestion, semantic vector search, or comprehensive DLP is claimed.
 
-## Starter architecture (historical baseline)
+## Run locally (Windows)
 
-| Layer | Location | Stack | Starter status |
-| --- | --- | --- | --- |
-| Web UI | `apps/web/` | React, TypeScript, Vite, Tailwind CSS | Branded dashboard + live API status |
-| API | `services/api/` | Python 3.12+, FastAPI | `/health` and `/api/v1/health` |
-| Agent engine | `services/api/app/agent_engine/` | Python, future LangGraph adapter | Design scaffold only |
-| Model providers | `services/api/app/providers/` | Future DeepSeek/Qwen adapters | Design scaffold only; no API calls |
-| Knowledge/RAG | `services/api/app/retrieval/` | Future PostgreSQL + pgvector | Design scaffold only |
-| Async jobs | `services/worker/` | Future RabbitMQ worker (phase-04 optional dev publisher) | Design scaffold only |
-| Contracts | `packages/contracts/` | API schemas and shared contracts | Initial JSON health example |
-| Infrastructure | `infra/`, `compose.yaml` | Docker Compose | Web + API development containers |
+Requirements: Python 3.12+, a current supported Node.js/npm version (Node 22 recommended for this project), and Git. You do **not** need a paid API key to run automated tests or static-only review.
 
-**Scope distinction:** this repository is an initial foundation; architecture and UI concepts in `docs/` describe the intended system, not delivered capabilities. No enterprise documents, credentials or repositories are bundled.
+**1. FastAPI** — from a Windows CMD terminal in the repository root:
 
-> The following commands run files **actually present on the active branch**. Phase-04 agent endpoints require the separate backend ZIP; the advanced web experience is on `feature/frontend`.
-
-## Quick start (Windows PowerShell)
-
-Prerequisites: **Node.js 22.12+**, npm, **Python 3.12+**, Git. Development installs use package managers and require Internet access.
-
-**Terminal 1 — API**
-
-```powershell
-cd services/api
+```cmd
+cd services\api
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+set "NODICA_ALLOW_EXTERNAL_LLM=false"
+set "NODICA_DEMO_TOKEN=YOUR_OWN_RANDOM_PRIVATE_TOKEN"
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-If `py -3.12` is unavailable but you have Python 3.12 or newer, use `python -m venv .venv` instead.
+Create a private random token locally, for example with `.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"`, and use it only in your local configuration. Never copy a real token or API key into the repository.
 
-**Terminal 2 — web**
+**2. Frontend** — open a **second** CMD terminal from the repository root:
 
-```powershell
-cd apps/web
-npm install
+```cmd
+cd apps\web
+set "NODICA_DEMO_TOKEN=THE_SAME_PRIVATE_TOKEN_AS_FASTAPI"
+npm ci
 npm run dev
 ```
 
-Open <http://localhost:5173>. Health check: <http://localhost:8000/api/v1/health>. API documentation: <http://localhost:8000/docs>. In development Vite proxies `/api` to FastAPI.
+Open `http://127.0.0.1:5173`. Vite forwards `/api` requests to `http://127.0.0.1:8000` and attaches the local demo token **server-side**. The backend **must be running** for the assistant, code review and service status endpoints. Starting only Vite shows the UI but not a functioning API.
 
-**Alternative — Docker Compose**
+**Optional live AI:** for approved, entirely fictional input, configure the Learning, Primary, Security and Quality role providers **only in the backend environment**, enable `NODICA_ALLOW_EXTERNAL_LLM=true` for that backend process, and tick the relevant consent boxes before sending a request. The repository's `services/api/scripts/Configurar_Consejo_Groq.ps1` securely prompts for the three Code Core role keys on PowerShell; it does **not** set the separate Training key. Follow [the judge guide](docs/en/JUDGE_DEMO_GUIDE.md) for demo steps. Do not publish secrets or send sensitive company code.
 
-```bash
-docker compose up --build
-```
+## Reproducible demonstration
 
-Open <http://localhost:5173>. Stop with `docker compose down`. Docker runs only the frontend and API foundations; the database, workers and agents are not started by this scaffold.
+Recommended English Learning Core prompt (synthetic company only):
 
-## Environment and credentials
+> How should a new Horizon Labs employee request minimum access permissions?
 
-The root `.env.example` documents future variable names; this starter does not auto-load it into FastAPI or Vite. Export variables in the shell or pass them through Docker Compose when needed. **Never commit `.env`**. Optional model-provider variable names are reserved for the future backend adapter; the current app does not invoke external LLMs. Do not paste real company data, tokens or proprietary code into unaudited AI services.
+Recommended Spanish prompt:
 
-## Checks
+> ¿Cómo solicito permisos para un nuevo empleado?
 
-```bash
-cd services/api && python -m pytest
-cd apps/web && npm run build
-```
+Prompts are **examples, not hardcoded commands**. More general questions can legitimately produce an insufficient-sources response. The source corpus currently covers onboarding, least privilege, safe engineering and code review expectations; the local Documents UI does not automatically add sources to Learning Core.
 
-## Project map
+To demonstrate Code Core, open the bundled `metrics` sample and review the `average` function in `src/utils/metrics.ts`, whose `return total / values.length` expression may need an empty-array guard. Run static analysis or, with explicit consent and configured keys, the three-agent council; inspect the source line, advisory finding and human review workflow.
 
-```text
-apps/web/                 React + TypeScript + Tailwind UI
-services/api/app/         FastAPI, routes and future agent modules
-services/worker/          Placeholder for background job processor
-packages/contracts/       Cross-service API contracts
-infra/                    Infrastructure conventions
-assets/                   Approved visual references and logo assets
-samples/                  Fictional demonstration data only
-docs/es/                  Spanish architecture and UX specifications
-docs/en/                  English architecture and UX specifications
-.github/workflows/        CI for API tests and web build
-AGENTS.md                 Rules for AI coding assistants and contributors
-CONTRIBUTING.md           Branch, review and acceptance workflow
-SECURITY.md               Safe handling and vulnerability reporting
-```
+**Validation observed in the local integration:** 125 Python tests passed (one deprecation warning reported); Vite/TypeScript production build succeeded. These results are local checkpoints, not a production compliance certification.
 
-## Roadmap (production capabilities still pending)
+## Source layout and historical documentation
 
-1. **P0:** organization/role boundaries, approved sample documents, basic RAG with citations, guided employee onboarding.
-2. **P0:** code-review pipeline with static evidence, two specialist agents, reconciliation, human validation.
-3. **P1:** persistent authorized memory, dashboard administration, observability and usage quotas.
-4. **P2:** model adapters, optional private inference, controlled fine-tuning experiment (LoRA/QLoRA).
+- `apps/web/` — React UI, Monaco, local mock data and FastAPI client; [frontend details](apps/web/README.md).
+- `services/api/` — FastAPI, independent agent contexts, synthetic sources, static scanner and test suite; [API details](services/api/README.md).
+- `docs/en/` and `docs/es/` — architecture, technical decisions and earlier phase documentation. Some **historical Phase 05 documents describe an earlier, disconnected frontend** and should not be used as the current MVP status.
+- `services/api/app/company_context/demo.json` — versioned, fictional source materials. Do not confuse these with editable browser-local documents.
 
-Any model adapters must be interchangeable. An advertised free-tier API **must not** be assumed private, unlimited or permanently free. Validate provider terms, region, retention and data protection requirements before use.
-
-## Documentation
-
-- [`docs/es/`](docs/es/) — especificaciones en español.
-- [`docs/en/`](docs/en/) — technical specifications in English.
-- [`AGENTS.md`](AGENTS.md) — requirements and non-negotiable rules for coding agents.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — branches and pull requests.
-
-## License and third-party assets
-
-No open-source license is granted at this stage; all rights remain with their respective owners until project maintainers choose and add a `LICENSE` file. Do not assume this repository or its visuals are freely reusable. External model terms and dependencies apply separately.
+This is a development/hackathon prototype. Human review is required; static pattern matches and model output are not confirmed vulnerabilities. Use synthetic, authorized information only.

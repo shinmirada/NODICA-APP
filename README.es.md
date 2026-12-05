@@ -1,115 +1,93 @@
-# NÓDICA · Plataforma empresarial de agentes de IA
+# NÓDICA — Plataforma de agentes de IA empresarial
 
-**Estado (23-11-2026):** `main` conserva el esqueleto original; `feature/frontend` contiene el prototipo React navegable (commit `40875f6`); la **fase 04 del backend se distribuye como ZIP para integrar en `feature/backend`**, con Learning Core, Code Core y dos auditores de demostración. La unión React↔API, autenticación empresarial, ACL y RAG semántico siguen pendientes. La existencia del paquete no acredita que ya se haya hecho el commit.
+**MVP para SLAY HACKS 2026**
 
-> **Idioma:** Español (este documento) · **Language:** [English](README.md)
+**Estado:** prototipo integrado React + FastAPI, validado localmente con datos sintéticos. **No está listo para producción.**
 
-NÓDICA propone una plataforma que acompaña a colaboradores nuevos, responde preguntas apoyándose en documentación autorizada de su empresa y ayuda a revisar código con evidencia verificable. El valor propio es un **sistema de agentes orquestados en Python**, basado en modelos ya existentes: **no** es un LLM entrenado desde cero.
+**Rama de trabajo:** [`integration/nodica-v1.5`](https://github.com/shinmirada/NODICA-APP/tree/integration/nodica-v1.5)
 
-## Estado actualizado por área
+[English](README.md) · [Guía de evaluación](docs/es/GUIA_DEMOSTRACION_JUECES.md) · [Judge demo guide](docs/en/JUDGE_DEMO_GUIDE.md)
 
-| Parte | Evidencia actual | Pendiente |
+[Estado verificado del MVP](docs/es/ESTADO_ACTUAL_MVP.md) · [Índice documental](docs/es/README.md) · [Estado en inglés](docs/en/CURRENT_MVP_STATUS.md)
+
+**Origen de la entrega:** el MVP se desarrolló en `integration/nodica-v1.5`. Su publicación en `main` se gestiona mediante un pull request revisado; consulta el historial de commits para identificar la versión vigente de la rama principal. Los documentos históricos de `docs/` no sustituyen este estado verificado.
+
+## Qué es NÓDICA
+
+NÓDICA integra dos flujos independientes de asistencia mediante IA:
+
+- **Learning Core:** mentor de incorporación y consulta de políticas. Recupera fragmentos aprobados de documentación **sintética** y, con autorización, utiliza un LLM para explicar su contenido y aportar referencias. Puede abstenerse si no existen fuentes suficientes. Admite español e inglés.
+- **Code Core:** revisa código en modo **solo lectura**, combinando reglas estáticas con opiniones opcionales de los auditores de **Seguridad** y **Calidad**. Un agente **Principal** sintetiza sus informes; la decisión final y su justificación corresponden a una persona.
+
+Tecnologías: **React, TypeScript, Vite, Monaco, Python, FastAPI y Pydantic**. Es posible configurar Groq y otros proveedores admitidos en el backend. Tener claves separadas para cada rol no multiplica la cuota global gratuita del proveedor.
+
+## Funcionalidad demostrable y límites
+
+| Área | Disponible en el MVP | Límite reconocido |
 | --- | --- | --- |
-| Frontend | Navegación React/TypeScript, cinco módulos, Monaco, reportes y paneles de demostración (`feature/frontend`) | Conexión a FastAPI, permisos reales, persistencia de empresa |
-| Backend | ZIP fase 04: Learning Core propio + Code Core + dos auditores, pruebas locales con datos sintéticos | Integración en rama, OIDC/ACL, RAG semántico, consumidor RabbitMQ |
-| Infraestructura | Contratos tipados, publisher y Compose RabbitMQ de desarrollo opcional | Gateway productivo, DLQ, colas operativas, monitoreo y seguridad de producción |
+| Inicio / capacitación | Ruta de cinco módulos y progreso en el navegador | Sin seguimiento persistente en un servidor por usuario |
+| Asistente IA | Endpoint `/api/v1/training/ask`, sesiones, fuentes y LLM opcional | Búsqueda por fuentes aprobadas; no RAG semántico; puede abstenerse |
+| Revisión de código | `/api/v1/reviews/council`, escáner estático, agentes y evidencias | No ejecuta ni modifica el código; hallazgos sujetos a validación |
+| Reporte y revisión humana | Confirmación o descarte, justificación e historial visible | Decisiones guardadas localmente; no auditoría corporativa formal |
+| Documentos / administración | Biblioteca y administración navegables; estado de agentes consultado a la API | Muchas modificaciones son locales al navegador |
+| Idioma | Interfaz EN/ES y solicitudes de respuesta con idioma seleccionado | Algunos títulos de fuentes y sesiones previas conservan su idioma original |
 
-Ver [estado detallado](docs/es/NODICA_Estado_Implementacion_ES.md) y [guía segura de actualización](docs/es/GUIA_ACTUALIZACION_DOCUMENTAL_ES.md).
+**No confundir una pantalla con un servicio de producción:** faltan identidad OIDC/SSO, persistencia empresarial, RAG semántico, aislamiento empresarial integral, un consumidor RabbitMQ durable y un sistema DLP completo. Un agente marcado como «configurado» no garantiza que la API externa tenga servicio o cuota disponible.
 
-## Arquitectura inicial (referencia histórica del esqueleto)
+## Ejecución local — Windows CMD
 
-| Capa | Ruta | Tecnología | Estado |
-| --- | --- | --- | --- |
-| Interfaz | `apps/web/` | React, TypeScript, Vite, Tailwind | Panel base y estado real de la API |
-| API | `services/api/` | Python 3.12+, FastAPI | `/health` y `/api/v1/health` |
-| Agentes | `services/api/app/agent_engine/` | Python; LangGraph opcional | Solo estructura |
-| Proveedores | `services/api/app/providers/` | Futuras APIs DeepSeek/Qwen | Solo estructura, sin llamadas |
-| Conocimiento | `services/api/app/retrieval/` | Futuro PostgreSQL/pgvector | Solo estructura |
-| Trabajos | `services/worker/` | RabbitMQ futuro (dev publisher opcional en ZIP fase 04) | Solo estructura |
-| Contratos | `packages/contracts/` | Esquemas de API | JSON de salud de ejemplo |
-| Infraestructura | `infra/`, `compose.yaml` | Docker Compose | Dos servicios de desarrollo |
+Requisitos: Python 3.12+, Node.js compatible (recomendado Node 22), npm y Git. Para ejecutar pruebas y escaneo estático **no necesitas claves de IA**.
 
-Los documentos de `docs/` definen el producto objetivo; **no** describen una plataforma ya desplegada ni contienen datos corporativos reales.
+**Terminal 1, FastAPI**, desde la raíz del repositorio:
 
-> Los siguientes comandos arrancan los archivos **presentes en la rama que tengas activa**. Para usar rutas de agentes fase 04, incorpora primero el ZIP de backend; para ver la demo ampliada, usa `feature/frontend`.
-
-## Inicio rápido en Windows PowerShell
-
-Requisitos: **Node.js 22.12+**, npm, **Python 3.12+**, Git.
-
-**Terminal 1 — API:**
-
-```powershell
-cd services/api
+```cmd
+cd services\api
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+set "NODICA_ALLOW_EXTERNAL_LLM=false"
+set "NODICA_DEMO_TOKEN=TU_TOKEN_ALEATORIO_PRIVADO"
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Si `py -3.12` no está disponible y tienes Python 3.12 o superior, usa `python -m venv .venv`.
+Puedes generar un token local con `.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"`. No lo publiques ni lo subas al repositorio.
 
-**Terminal 2 — interfaz:**
+**Terminal 2, React**, desde la raíz del repositorio:
 
-```powershell
-cd apps/web
-npm install
+```cmd
+cd apps\web
+set "NODICA_DEMO_TOKEN=EL_MISMO_TOKEN_PRIVADO_DEL_BACKEND"
+npm ci
 npm run dev
 ```
 
-Interfaz: <http://localhost:5173> · API: <http://localhost:8000/api/v1/health> · Swagger: <http://localhost:8000/docs>.
+Abre `http://127.0.0.1:5173`. El proxy de Vite envía solicitudes `/api` a `127.0.0.1:8000` y agrega el token en el servidor de desarrollo. **React por sí solo no inicia FastAPI ni habilita las consultas reales.**
 
-**Opción Docker:**
+**IA externa opcional:** configura claves y modelos en el **entorno del backend**, activa `NODICA_ALLOW_EXTERNAL_LLM=true` solo para material autorizado y completamente ficticio y acepta las casillas en la interfaz. El script `services/api/scripts/Configurar_Consejo_Groq.ps1` solicita de forma oculta las tres claves de Code Core, pero la clave independiente de Training se configura por separado. No incluyas claves en React, en la documentación ni en Git.
 
-```bash
-docker compose up --build
-```
+## Preguntas recomendadas para los jueces
 
-Para detenerlo: `docker compose down`. No se levantan bases de datos ni modelos de IA en esta base inicial.
+**Inglés:**
 
-## Comprobaciones
+> How should a new Horizon Labs employee request minimum access permissions?
 
-```bash
-cd services/api && python -m pytest
-cd apps/web && npm run build
-```
+**Español:**
 
-## Organización del repositorio
+> ¿Cómo solicito permisos para un nuevo empleado?
 
-```text
-apps/web/                Frontend React y sistema visual
-services/api/app/        FastAPI y módulos futuros de agentes
-services/worker/         Futuro procesamiento asíncrono
-packages/contracts/      Contratos entre aplicaciones
-infra/                   Configuración y documentación operativa
-assets/                  Recursos visuales propios o autorizados
-samples/                 Datos sintéticos de demostración
-docs/es/                 Documentación en español
-docs/en/                 Documentación en inglés
-.github/workflows/       Pruebas automáticas en CI
-AGENTS.md                Reglas para asistentes de programación
-CONTRIBUTING.md          Ramas, cambios y pull requests
-SECURITY.md              Seguridad y reporte de problemas
-```
+Son ejemplos **ya observados en el flujo local**, no preguntas únicas ni comandos obligatorios. El corpus aprobado incluye incorporación, permisos mínimos, seguridad de datos y revisión de código. Si la pregunta excede las fuentes, NÓDICA puede abstenerse. La biblioteca editable de **Documentos** permanece en el navegador y **no alimenta automáticamente** las fuentes de Learning Core.
 
-## Evolución prevista (independiente del prototipo local)
+**Para Code Core:** utiliza la muestra `metrics`, abre `src/utils/metrics.ts` y revisa `return total / values.length`; puede generar una advertencia por arreglo vacío. Con las claves configuradas y consentimiento explícito, solicita también el consejo de agentes y muestra la evidencia, la síntesis y la decisión humana.
 
-1. **P0:** empresas, roles y documentos sintéticos autorizados; RAG con citas y mentor de incorporación.
-2. **P0:** revisión de código con pruebas estáticas, dos jueces, árbitro y confirmación humana.
-3. **P1:** memoria delimitada, panel administrativo, auditoría y cuotas.
-4. **P2:** más proveedores, inferencia privada y experimento opcional de LoRA/QLoRA.
+**Validaciones locales comunicadas:** 125 pruebas Python aprobadas, un aviso de depreciación y compilación Vite/TypeScript satisfactoria. No equivalen a certificación de seguridad ni a despliegue de producción.
 
-El archivo `.env.example` de la raíz documenta variables futuras; esta base no lo carga automáticamente en FastAPI ni Vite. Define variables en la terminal o en Docker Compose cuando corresponda.
+## Estructura y documentación
 
-Los proveedores de IA serán configurables; que una API ofrezca planes gratuitos no garantiza privacidad, disponibilidad o uso ilimitado.
+- [`apps/web/`](apps/web/) — interfaz, Monaco, navegación y cliente FastAPI. [README frontend](apps/web/README.md).
+- [`services/api/`](services/api/) — backend, fuentes sintéticas, scanner y agentes. [README API](services/api/README.md).
+- [`services/api/app/company_context/demo.json`](services/api/app/company_context/demo.json) — fuentes ficticias aprobadas que consulta el servidor.
+- [`docs/es/`](docs/es/) y [`docs/en/`](docs/en/) — arquitectura, decisiones e informes previos. Los documentos de **fase 05 son históricos**; algunos describen un frontend todavía desconectado y no representan el estado actual.
 
-## Documentación
+**Guía de grabación y pruebas:** [GUIA_DEMOSTRACION_JUECES.md](docs/es/GUIA_DEMOSTRACION_JUECES.md).
 
-- [`docs/es/`](docs/es/): documentación de producto y diseño en español.
-- [`docs/en/`](docs/en/): technical documentation in English.
-- [`AGENTS.md`](AGENTS.md): reglas vinculantes para asistentes de programación.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): flujo de trabajo del equipo.
-
-## Licencia
-
-No se ha elegido todavía una licencia de código abierto. Hasta incorporar un archivo `LICENSE`, no se concede permiso general de reutilización del código ni de los recursos visuales. Se respetarán las licencias de dependencias y modelos de terceros.
+NÓDICA no ejecuta código de terceros ni corrige archivos automáticamente. Las conclusiones del modelo son orientativas y requieren revisión humana; utiliza exclusivamente datos sintéticos autorizados.

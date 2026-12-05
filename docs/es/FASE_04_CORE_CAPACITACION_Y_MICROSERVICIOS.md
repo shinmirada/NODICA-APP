@@ -1,3 +1,5 @@
+> **DOCUMENTO HISTÓRICO — NO REPRESENTA EL ESTADO VIGENTE DEL MVP (5 de diciembre de 2026).** Registra una fase anterior o una propuesta. Consulta el [estado verificado del MVP](ESTADO_ACTUAL_MVP.md) para conocer las funciones integradas. Los planes y pasos de importación antiguos no acreditan servicios empresariales implementados.
+
 # NÓDICA · Fase 04 | Core de Capacitación y modularización de servicios
 
 **Estado:** base ejecutable de demostración, no despliegue empresarial ni integración completa de RabbitMQ.

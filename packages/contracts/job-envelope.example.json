@@ -1,0 +1,8 @@
+{
+  "schema_version": "1",
+  "job_id": "e3c8262d-8543-4cc7-9951-83c84f557288",
+  "correlation_id": "e5c8262d-8543-4cc7-9951-83c84f557288",
+  "kind": "ingest_demo_document",
+  "resource_ref": "demo:manual_seguridad",
+  "attempt": 0
+}
