@@ -1,96 +1,89 @@
-# NÓDICA · Plataforma empresarial de agentes de IA
+# NÓDICA — Plataforma de agentes de IA empresarial
 
-**Estado del paquete integrado:** 2 de diciembre de 2026 · **Base de revisión para Git** · **NO lista para producción ni fusionada automáticamente a GitHub**.
+**MVP para SLAY HACKS 2026**
 
-> Este ZIP une el **frontend avanzado React** entregado por el equipo visual con el backend de la fase 04 y la rama `feature/agents`, después de aplicar correcciones de seguridad y pruebas. No incluye `.git` ni dependencias instaladas; es una copia de trabajo, no un commit.
->
-> English: [README.md](README.md).
+**Estado:** prototipo integrado React + FastAPI, validado localmente con datos sintéticos. **No está listo para producción.**
 
-## Qué hace NÓDICA
+**Rama de trabajo:** [`integration/nodica-v1.5`](https://github.com/shinmirada/NODICA-APP/tree/integration/nodica-v1.5)
 
-NÓDICA es una plataforma de **cuatro roles de IA**, creada mediante orquestación Python y modelos externos opcionales. **No se entrenó un LLM desde cero**:
+[English](README.md) · [Guía de evaluación](docs/es/GUIA_DEMOSTRACION_JUECES.md) · [Judge demo guide](docs/en/JUDGE_DEMO_GUIDE.md)
 
-- **Learning Core:** guía de capacitación con currículo y memoria temporal propia; no comparte su historial con los auditores.
-- **Code Core:** coordinador de revisiones técnicas; decide qué auditores convocar y exige revisión humana.
-- **Auditor de seguridad y auditor de calidad:** contextos independientes, extractos acotados y evidencias revisables.
-- **Datos de empresa:** el backend deriva el ámbito organizacional del token, aplica permisos antes de recuperar documentos sintéticos y separa las políticas de la empresa demo de otras organizaciones.
+## Qué es NÓDICA
 
-## Estado verificable (NO confundir demo con producción)
+NÓDICA integra dos flujos independientes de asistencia mediante IA:
 
-| Componente | Disponible | Límite actual |
+- **Learning Core:** mentor de incorporación y consulta de políticas. Recupera fragmentos aprobados de documentación **sintética** y, con autorización, utiliza un LLM para explicar su contenido y aportar referencias. Puede abstenerse si no existen fuentes suficientes. Admite español e inglés.
+- **Code Core:** revisa código en modo **solo lectura**, combinando reglas estáticas con opiniones opcionales de los auditores de **Seguridad** y **Calidad**. Un agente **Principal** sintetiza sus informes; la decisión final y su justificación corresponden a una persona.
+
+Tecnologías: **React, TypeScript, Vite, Monaco, Python, FastAPI y Pydantic**. Es posible configurar Groq y otros proveedores admitidos en el backend. Tener claves separadas para cada rol no multiplica la cuota global gratuita del proveedor.
+
+## Funcionalidad demostrable y límites
+
+| Área | Disponible en el MVP | Límite reconocido |
 | --- | --- | --- |
-| Web: React, TS, Vite, Tailwind, Monaco | Prototipo navegable avanzado en `apps/web/` | Flujos y datos simulados; no enlazados todavía con la API |
-| FastAPI / Swagger | API y pruebas automatizadas | Desarrollo local |
-| Code Core + auditores | Reglas locales y orquestación con adaptador de modelos | Modelos externos apagados sin autorización y claves; no hubo llamadas reales en las pruebas |
-| Learning Core | Conversación temporal, currículo demo y delegación tipada | No hay memoria persistente ni aprendizaje personalizado corporativo |
-| JWT HS256 / RBAC / ámbito de empresa | Base local con validaciones | No es OIDC/JWKS, SSO ni auditoría formal de seguridad |
-| Filtro de egreso | Bloqueo heurístico de credenciales y direcciones de correo | No sustituye clasificación DLP ni garantiza bloquear todos los datos personales |
-| Conocimiento documental | Búsqueda léxica y control de acceso por rol/organización; API de laboratorio opcional | No hay embeddings, vector DB ni documentos persistentes |
-| Worker de demostración | Mitigación concurrente por `job_id` en un proceso | No hay deduplicación duradera entre procesos ni consumidor RabbitMQ conectado |
-| RabbitMQ / gateway | Compose local y especificaciones | Sin despliegue productivo |
+| Inicio / capacitación | Ruta de cinco módulos y progreso en el navegador | Sin seguimiento persistente en un servidor por usuario |
+| Asistente IA | Endpoint `/api/v1/training/ask`, sesiones, fuentes y LLM opcional | Búsqueda por fuentes aprobadas; no RAG semántico; puede abstenerse |
+| Revisión de código | `/api/v1/reviews/council`, escáner estático, agentes y evidencias | No ejecuta ni modifica el código; hallazgos sujetos a validación |
+| Reporte y revisión humana | Confirmación o descarte, justificación e historial visible | Decisiones guardadas localmente; no auditoría corporativa formal |
+| Documentos / administración | Biblioteca y administración navegables; estado de agentes consultado a la API | Muchas modificaciones son locales al navegador |
+| Idioma | Interfaz EN/ES y solicitudes de respuesta con idioma seleccionado | Algunos títulos de fuentes y sesiones previas conservan su idioma original |
 
-## Requisitos
+**No confundir una pantalla con un servicio de producción:** faltan identidad OIDC/SSO, persistencia empresarial, RAG semántico, aislamiento empresarial integral, un consumidor RabbitMQ durable y un sistema DLP completo. Un agente marcado como «configurado» no garantiza que la API externa tenga servicio o cuota disponible.
 
-Python **3.12+**, Node.js **22** (o versión compatible con los paquetes del frontend), npm, Git. Internet para instalar dependencias. No necesitas Docker ni claves de IA para las pruebas iniciales.
+## Ejecución local — Windows CMD
 
-### Backend — Git CMD (Windows)
+Requisitos: Python 3.12+, Node.js compatible (recomendado Node 22), npm y Git. Para ejecutar pruebas y escaneo estático **no necesitas claves de IA**.
 
-Desde la raíz de la carpeta descomprimida:
+**Terminal 1, FastAPI**, desde la raíz del repositorio:
 
 ```cmd
 cd services\api
 py -3.12 -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
-.venv\Scripts\python.exe -m pytest -q
-set "NODICA_DEMO_TOKEN=TOKEN_ALEATORIO_LOCAL_SIN_PUBLICAR"
 set "NODICA_ALLOW_EXTERNAL_LLM=false"
-set "NODICA_ENABLE_DEMO_KNOWLEDGE_API=false"
-.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+set "NODICA_DEMO_TOKEN=TU_TOKEN_ALEATORIO_PRIVADO"
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Genera antes un token seguro mediante `.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"` y copia el resultado **solo en tu terminal**. Abre `http://127.0.0.1:8000/docs` y usa **Authorize** (`X-Nodica-Demo-Token`) en rutas demo. Salud pública: `/api/v1/health`.
+Puedes generar un token local con `.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"`. No lo publiques ni lo subas al repositorio.
 
-### Frontend — otra terminal
+**Terminal 2, React**, desde la raíz del repositorio:
 
 ```cmd
 cd apps\web
+set "NODICA_DEMO_TOKEN=EL_MISMO_TOKEN_PRIVADO_DEL_BACKEND"
 npm ci
-npm run build
 npm run dev
 ```
 
-Abre la dirección que indique Vite, normalmente `http://127.0.0.1:5173`. **Verás simulaciones locales; no se activará automáticamente el backend.**
+Abre `http://127.0.0.1:5173`. El proxy de Vite envía solicitudes `/api` a `127.0.0.1:8000` y agrega el token en el servidor de desarrollo. **React por sí solo no inicia FastAPI ni habilita las consultas reales.**
 
-## Endpoints
+**IA externa opcional:** configura claves y modelos en el **entorno del backend**, activa `NODICA_ALLOW_EXTERNAL_LLM=true` solo para material autorizado y completamente ficticio y acepta las casillas en la interfaz. El script `services/api/scripts/Configurar_Consejo_Groq.ps1` solicita de forma oculta las tres claves de Code Core, pero la clave independiente de Training se configura por separado. No incluyas claves en React, en la documentación ni en Git.
 
-| Método y ruta | Función |
-| --- | --- |
-| `GET /api/v1/health` | Estado |
-| `GET /api/v1/agents/status` | Agentes configurados, sin secretos |
-| `POST /api/v1/training/ask` | Guía y sesión temporal |
-| `POST /api/v1/training/delegate-review` | Delegación explícita al Core |
-| `POST /api/v1/reviews/scan` | Escaneo estático |
-| `POST /api/v1/reviews/council` | Coordinación con auditores independientes |
-| `POST /api/v1/knowledge/documents` | Laboratorio de documentos (apagado por defecto, JWT admin, datos sintéticos) |
-| `GET /api/v1/knowledge/search` | Consulta de materiales de laboratorio por permisos |
-| `POST /api/v1/knowledge/retire` | Retirar una versión sintética (JWT admin) |
+## Preguntas recomendadas para los jueces
 
-La API de laboratorio requiere `NODICA_ENABLE_DEMO_KNOWLEDGE_API=true` en **desarrollo**, un JWT HS256 de laboratorio correctamente emitido y `synthetic_data_confirmed=true`. **Nunca uses documentos privados reales**: el almacenamiento es temporal y los filtros son heurísticos.
+**Inglés:**
 
-## Lecturas para continuar
+> How should a new Horizon Labs employee request minimum access permissions?
 
-- [Informe de integración, correcciones y pruebas](docs/es/INTEGRACION_FASE05_RESULTADOS.md)
-- [Guía del compañero / relevo técnico](docs/es/NODICA_Guia_Fusion_Y_Continuidad_v1.5.docx)
-- [Arquitectura anterior](docs/es/NODICA_Arquitectura_Tecnica_ES.md)
-- [Estado documentado en inglés](docs/en/INTEGRATION_PHASE05_STATUS.md)
-- [Instrucciones de agentes](AGENTS.md)
+**Español:**
 
-## Prioridades siguientes
+> ¿Cómo solicito permisos para un nuevo empleado?
 
-1. **P0:** despliegue seguro, OIDC/JWKS, identidad y permisos verificables con múltiples trabajadores y persistencia.
-2. **P0:** pruebas adversariales, auditoría de prompt injection y control de egreso; no enviar código privado a proveedores sin autorización contractual.
-3. **P1:** integrar frontend ↔ FastAPI (manteniendo los contratos), separar el enorme componente `App.tsx` y crear pruebas E2E.
-4. **P1:** RAG vectorial con ACL de documentos y versiones, persistencia cifrada y retención.
-5. **P2:** consumidor RabbitMQ real, reintentos durables, DLQ y transacciones de idempotencia; métricas, cuota monetaria real y gateway TLS.
+Son ejemplos **ya observados en el flujo local**, no preguntas únicas ni comandos obligatorios. El corpus aprobado incluye incorporación, permisos mínimos, seguridad de datos y revisión de código. Si la pregunta excede las fuentes, NÓDICA puede abstenerse. La biblioteca editable de **Documentos** permanece en el navegador y **no alimenta automáticamente** las fuentes de Learning Core.
 
-**Advertencia:** los proveedores DeepSeek/Qwen son adaptadores configurables no certificados con cuentas reales. Las pruebas funcionan sin llamadas externas. La IA puede equivocarse y sus hallazgos nunca sustituyen una revisión humana.
+**Para Code Core:** utiliza la muestra `metrics`, abre `src/utils/metrics.ts` y revisa `return total / values.length`; puede generar una advertencia por arreglo vacío. Con las claves configuradas y consentimiento explícito, solicita también el consejo de agentes y muestra la evidencia, la síntesis y la decisión humana.
+
+**Validaciones locales comunicadas:** 125 pruebas Python aprobadas, un aviso de depreciación y compilación Vite/TypeScript satisfactoria. No equivalen a certificación de seguridad ni a despliegue de producción.
+
+## Estructura y documentación
+
+- [`apps/web/`](apps/web/) — interfaz, Monaco, navegación y cliente FastAPI. [README frontend](apps/web/README.md).
+- [`services/api/`](services/api/) — backend, fuentes sintéticas, scanner y agentes. [README API](services/api/README.md).
+- [`services/api/app/company_context/demo.json`](services/api/app/company_context/demo.json) — fuentes ficticias aprobadas que consulta el servidor.
+- [`docs/es/`](docs/es/) y [`docs/en/`](docs/en/) — arquitectura, decisiones e informes previos. Los documentos de **fase 05 son históricos**; algunos describen un frontend todavía desconectado y no representan el estado actual.
+
+**Guía de grabación y pruebas:** [GUIA_DEMOSTRACION_JUECES.md](docs/es/GUIA_DEMOSTRACION_JUECES.md).
+
+NÓDICA no ejecuta código de terceros ni corrige archivos automáticamente. Las conclusiones del modelo son orientativas y requieren revisión humana; utiliza exclusivamente datos sintéticos autorizados.

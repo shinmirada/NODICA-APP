@@ -64,6 +64,7 @@ import {
 import type { editor } from "monaco-editor";
 import Markdown from "react-markdown";
 import { translate, type Language } from "./i18n";
+import { detectQuestionLanguage } from "./lib/questionLanguage";
 import remarkGfm from "remark-gfm";
 import {
   askTraining, reviewCode, getAgentsStatus,
@@ -292,6 +293,7 @@ export default function App() {
   const [docQuery, setDocQuery] = useState("");
   const [docFilter, setDocFilter] = useState("Todos");
   const [chatInput, setChatInput] = useState("");
+  const [questionMismatch, setQuestionMismatch] = useState<Language | null>(null);
   const [busy, setBusy] = useState(false);
   const [externalTraining, setExternalTraining] = useState(false);
   const [externalReview, setExternalReview] = useState(false);
@@ -387,11 +389,11 @@ export default function App() {
   );
   useEffect(() => {
     const controller = new AbortController();
-    getAgentsStatus(controller.signal).then(setAgentStatus).catch((error: unknown) => {
+    getAgentsStatus(controller.signal, language).then(setAgentStatus).catch((error: unknown) => {
       if (!controller.signal.aborted) setAgentStatusError(error instanceof Error ? error.message : "Error consultando agentes");
     });
     return () => controller.abort();
-  }, []);
+  }, [language]);
   useEffect(() => {
     if (scan.status === "running" || (scan.status === "completed" && !scan.report)) {
       setScan((prev) => ({ ...prev, status: "idle", phase: 0, finding: false }));
@@ -441,6 +443,12 @@ export default function App() {
   async function ask(question: string) {
     const clean = question.trim();
     if (busy || !clean) return;
+    const detected = detectQuestionLanguage(clean);
+    if (detected && detected !== language) {
+      setQuestionMismatch(detected);
+      return;
+    }
+    setQuestionMismatch(null);
     const threadId = selectedChat && selectedChat !== "new" ? selectedChat : uid();
     const previous = [...messages].reverse().find((m) => threadIdFor(m) === threadId);
     const controller = new AbortController();
@@ -453,6 +461,7 @@ export default function App() {
       const reply = await askTraining(
         {
           question: clean,
+          response_language: language,
           session_id: previous?.sessionId ?? undefined,
           allow_external: externalTraining && syntheticConfirmed,
           synthetic_data_confirmed: externalTraining && syntheticConfirmed,
@@ -518,6 +527,7 @@ export default function App() {
       const report = await reviewCode({
         files: [{ path: file, content }],
         focus: "full",
+        response_language: language,
         allow_external: externalReview && syntheticConfirmed,
         synthetic_data_confirmed: externalReview && syntheticConfirmed,
       }, controller.signal);
@@ -1202,15 +1212,9 @@ export default function App() {
                   <p>{" "}{tr("Entiende un proceso, encuentra una política o da el siguiente paso en tu aprendizaje.")}{" "}</p>
                   <div className="prompt-grid">
                     {[
-                      {
-                        icon: GraduationCap,
-                        q: "Entender mi ruta de incorporación",
-                      },
-                      { icon: Code2, q: "¿Cómo creo una rama de trabajo?" },
-                      {
-                        icon: ShieldCheck,
-                        q: "¿Dónde guardo las credenciales?",
-                      },
+                      { icon: GraduationCap, q: tr("Entender mi ruta de incorporación") },
+                      { icon: Code2, q: tr("¿Cómo creo una rama de trabajo?") },
+                      { icon: ShieldCheck, q: tr("¿Dónde guardo las credenciales?") },
                     ].map((p) => (
                       <button key={p.q} onClick={() => ask(p.q)}>
                         <p.icon size={19} />
@@ -1297,12 +1301,22 @@ export default function App() {
                 ask(chatInput);
               }}
             >
+              {questionMismatch && (
+                <div role="alert" className="question-language-alert">
+                  <span>{language === "en"
+                    ? "Your question appears to be in Spanish. Switch to Spanish to send it."
+                    : "La pregunta parece estar en inglés. Cambia a inglés para enviarla."}</span>
+                  <button type="button" onClick={() => { setLanguage(questionMismatch); setQuestionMismatch(null); }}>
+                    {language === "en" ? "Switch to Spanish" : "Cambiar a inglés"}
+                  </button>
+                </div>
+              )}
               <label className="sr-only" htmlFor="chat-question">{" "}{tr("Tu consulta al mentor")}{" "}</label>
               <textarea
                 id="chat-question"
                 placeholder={tr("Pregunta sobre el conocimiento de tu equipo…")}
                 value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
+                onChange={(e) => { setChatInput(e.target.value); setQuestionMismatch(null); }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
@@ -2195,7 +2209,7 @@ export default function App() {
               <div className="row wrap top-gap">
                 <Button onClick={() => {
                   setAgentStatusError("");
-                  getAgentsStatus().then(setAgentStatus).catch((err: unknown) => setAgentStatusError(err instanceof Error ? err.message : tr("No se pudo consultar la API")));
+                  getAgentsStatus(undefined, language).then(setAgentStatus).catch((err: unknown) => setAgentStatusError(err instanceof Error ? err.message : tr("No se pudo consultar la API")));
                 }}><RotateCcw size={16}/>{" "}{tr("Actualizar estado")}</Button>
                 <Button onClick={() => navigate("Asistente IA")}><MessageSquare size={16}/>{" "}{tr("Abrir Learning Core")}</Button>
                 <Button onClick={() => navigate("Revisión de código")}><Code2 size={16}/>{" "}{tr("Abrir Code Core")}</Button>
@@ -2379,7 +2393,7 @@ export default function App() {
               aria-label={language === "es" ? "Idioma de la interfaz" : "Interface language"}
               title={language === "es" ? "Cambiar idioma" : "Switch language"}
               value={language}
-              onChange={(event) => setLanguage(event.target.value as Language)}
+              onChange={(event) => { setLanguage(event.target.value as Language); setQuestionMismatch(null); }}
             >
               <option value="es">ES</option>
               <option value="en">EN</option>

@@ -1,5 +1,6 @@
 """Strict public API models. Client cannot supply policies, model IDs or system prompts."""
 from enum import Enum
+from typing import Literal
 from pathlib import PurePosixPath
 import re
 
@@ -54,6 +55,7 @@ class ReviewFile(StrictModel):
 class ReviewRequest(StrictModel):
     files: list[ReviewFile] = Field(min_length=1, max_length=8)
     focus: str = Field(default='full', pattern='^(full|security|quality)$')
+    response_language: Literal["es", "en"] = "es"
     allow_external: bool = False
     synthetic_data_confirmed: bool = False
 

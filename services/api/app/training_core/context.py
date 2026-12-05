@@ -10,6 +10,11 @@ from app.company_context.registry import approved_rules_for_org, demo_company, p
 
 _TRAINING_PROMPT = Path(__file__).parent / 'prompts' / 'training.md'
 _CURRICULUM = Path(__file__).parent / 'curriculum.json'
+_LANGUAGE_RULES = {
+    'es': 'LANGUAGE REQUIREMENT: Write every explanation, observation, title and recommendation in Spanish. Preserve code identifiers, quoted evidence, file paths, source IDs and JSON keys exactly. Do not translate the source evidence.',
+    'en': 'LANGUAGE REQUIREMENT: Write every explanation, observation, title and recommendation in international English. Preserve code identifiers, quoted evidence, file paths, source IDs and JSON keys exactly. Do not translate the source evidence.',
+}
+
 
 @dataclass(frozen=True)
 class TrainingContext:
@@ -26,10 +31,11 @@ def training_curriculum() -> dict:
     return json.loads(_CURRICULUM.read_text(encoding='utf-8'))
 
 
-def make_training_context(question: str, sources: list[Source], history: list[dict[str, str]], trace_id: str, *, org_id: str | None = None) -> TrainingContext:
+def make_training_context(question: str, sources: list[Source], history: list[dict[str, str]], trace_id: str, *, org_id: str | None = None, response_language: str = "es") -> TrainingContext:
     effective_org = org_id or demo_company().organization_id
     # Only server-owned policy for the authenticated org can enter system instructions.
     trusted = (_TRAINING_PROMPT.read_text(encoding='utf-8') + '\n'
+               + _LANGUAGE_RULES[response_language] + '\n'
                + 'SERVER APPROVED POLICY VERSION: ' + policy_version_for_org(effective_org) + '\n'
                + '\n'.join('- '+r for r in approved_rules_for_org(effective_org)))
     payload = {

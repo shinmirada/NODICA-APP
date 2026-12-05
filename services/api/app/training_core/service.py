@@ -37,7 +37,9 @@ async def training_ask(
     # This is only a heuristic safety net, not a guarantee of data classification.
     if possible_egress_risk(request.question):
         return TrainingAskResponse(
-            answer='Por seguridad, no incluyas credenciales ni datos personales en la pregunta.',
+            answer=('For safety, do not include credentials or personal data in your question.'
+                    if request.response_language == 'en' else
+                    'Por seguridad, no incluyas credenciales ni datos personales en la pregunta.'),
             mode='blocked_local', session_id=session_id, citations=[],
             policy_version=policy_ver, trace_id=uuid4().hex,
             warnings=['Potential sensitive data detected. No LLM call; question not stored. Heuristic only.'],
@@ -46,13 +48,19 @@ async def training_ask(
     trace = uuid4().hex
     citations = [SourceCitation(id=s.id,title=s.title,version=s.version) for s in sources]
     if not sources:
-        answer = 'No encontre fuentes empresariales aprobadas suficientes para responder. Solicita material verificado al responsable de capacitacion.'
+        answer = ('I could not find enough approved business sources to answer. Please ask your training lead for verified materials.'
+                  if request.response_language == 'en' else
+                  'No encontre fuentes empresariales aprobadas suficientes para responder. Solicita material verificado al responsable de capacitacion.')
         mode = 'grounded_local'
         warnings = ['No source matches the learner question.']
         context_id = None
     else:
-        answer = ('Orientacion inicial basada en los documentos de demostracion:\n' +
-                  '\n'.join(f'[{s.id}] {s.text[:360]}' for s in sources))
+        answer = (
+            'Relevant approved sources were found. To request an explanation in English, enable external AI with authorized synthetic data, or consult the cited source documents.'
+            if request.response_language == 'en' else
+            'Orientacion inicial basada en los documentos de demostracion:\n' +
+            '\n'.join(f'[{s.id}] {s.text[:360]}' for s in sources)
+        )
         mode = 'grounded_local'
         warnings = ['Lexical demo retrieval only. This is not semantic RAG or an LLM response.']
         context_id = None
@@ -61,7 +69,7 @@ async def training_ask(
                 cfg = role_config('training')  # Separate from primary; never borrow Core credentials.
                 if not cfg.is_configured:
                     raise ProviderFailure('training_provider_not_configured')
-                ctx = make_training_context(request.question, sources, history, trace, org_id=effective.org_id)
+                ctx = make_training_context(request.question, sources, history, trace, org_id=effective.org_id, response_language=request.response_language)
                 result = await complete(cfg, ctx.messages())
                 answer, mode, context_id = result.content[:4300], 'llm', ctx.invocation_id
                 warnings = ['Generated teaching content requires verification against cited sources.']

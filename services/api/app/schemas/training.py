@@ -1,8 +1,10 @@
+from typing import Literal
 from pydantic import Field
 from app.schemas.agents import StrictModel, SourceCitation, ReviewRequest, CouncilResponse
 
 class TrainingAskRequest(StrictModel):
     question: str = Field(min_length=3, max_length=1200)
+    response_language: Literal["es", "en"] = "es"
     session_id: str | None = Field(default=None, pattern=r'^[a-f0-9]{32}$')
     allow_external: bool = False
     synthetic_data_confirmed: bool = False

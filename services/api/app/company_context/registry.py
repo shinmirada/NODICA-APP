@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from unicodedata import combining, normalize
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -32,7 +33,64 @@ def demo_company() -> DemoCompany:
     return DemoCompany.model_validate(json.loads(path.read_text(encoding='utf-8')))
 
 
-_STOP = {'como', 'para', 'con', 'una', 'por', 'los', 'las', 'the', 'and', 'you', 'que', 'del', 'al', 'de', 'en', 'es', 'un', 'se', 'si', 'a'}
+_STOP = {
+    'como', 'para', 'con', 'una', 'por', 'los', 'las', 'the', 'and', 'you',
+    'que', 'del', 'al', 'de', 'en', 'es', 'un', 'se', 'si', 'a', 'me', 'mis',
+    'tus', 'su', 'sus', 'puedo', 'puede', 'debo', 'debe', 'deben', 'hacer',
+    'how', 'what', 'which', 'where', 'when', 'who', 'why', 'should',
+    'could', 'would', 'does', 'with', 'using', 'only', 'from', 'this',
+    'that', 'their', 'your', 'please', 'can', 'have', 'about', 'into',
+    'new', 'empleado', 'empleados', 'employee', 'employees', 'empresa',
+    'company', 'business', 'horizonte', 'labs', 'fuente', 'fuentes',
+    'source', 'sources', 'reference', 'references', 'documento',
+    'documentos', 'document', 'documents',
+}
+
+# Bounded vocabulary for the synthetic demo documents, not a semantic retriever.
+# Treat Spanish spelling/inflection and common English terminology as the same
+# *retrieval terms*, without translating or changing source evidence.
+_DEMO_EQUIVALENTS = {
+    'permiso': 'permission', 'permisos': 'permission',
+    'permission': 'permission', 'permissions': 'permission',
+    'solicito': 'request', 'solicita': 'request', 'solicitar': 'request',
+    'solicitud': 'request', 'request': 'request', 'requests': 'request',
+    'requested': 'request', 'minimo': 'minimum', 'minimos': 'minimum',
+    'minima': 'minimum', 'minimas': 'minimum', 'minimum': 'minimum',
+    'minimal': 'minimum', 'menor': 'minimum', 'least': 'minimum',
+    'acceso': 'access', 'accesos': 'access', 'access': 'access',
+    'revision': 'review', 'revisiones': 'review', 'revisar': 'review',
+    'auditar': 'review', 'auditoria': 'review', 'auditorias': 'review',
+    'review': 'review', 'reviews': 'review', 'audit': 'review',
+    'audits': 'review', 'auditing': 'review',
+    'codigo': 'code', 'code': 'code',
+    'politica': 'policy', 'politicas': 'policy',
+    'policy': 'policy', 'policies': 'policy',
+    'seguro': 'security', 'segura': 'security', 'seguridad': 'security',
+    'secure': 'security', 'security': 'security',
+    'prueba': 'test', 'pruebas': 'test',
+    'test': 'test', 'tests': 'test', 'testing': 'test',
+    'evidencia': 'evidence', 'evidencias': 'evidence',
+    'evidence': 'evidence',
+    'aprobacion': 'approval', 'aprobaciones': 'approval',
+    'approval': 'approval', 'approved': 'approval',
+    'contrasena': 'password', 'contrasenas': 'password',
+    'credencial': 'password', 'credenciales': 'password',
+    'password': 'password', 'passwords': 'password',
+    'credential': 'password', 'credentials': 'password',
+    'capacitacion': 'training', 'training': 'training',
+    'compartir': 'share', 'compartas': 'share', 'share': 'share',
+    'sharing': 'share',
+}
+
+
+def _demo_terms(value: str) -> set[str]:
+    decomposed = normalize('NFKD', value.casefold())
+    plain = ''.join(char for char in decomposed if not combining(char))
+    return {
+        _DEMO_EQUIVALENTS.get(word, word)
+        for word in re.findall(r'[a-z0-9]{3,}', plain)
+        if word not in _STOP
+    }
 
 
 def retrieve_demo_sources(question: str, limit: int = 2) -> list[Source]:
@@ -77,12 +135,18 @@ def retrieve_sources_for_org(
         hits = tenant_document_store.search(question, org_id=org_id, roles=roles, limit=limit)
         return [Source(id=d.doc_id, title=d.title, version=d.version, text=d.text) for d in hits]
 
-    tokens = {w for w in re.findall(r'[\wáéíóúñ]{3,}', question.lower()) if w not in _STOP}
+    tokens = _demo_terms(question)
+    if not tokens:
+        return []
+    # Domain-specific terms may be enough for short queries, but broad requests
+    # must match more than one term to avoid accidental policy matches.
+    topic_terms = {'permission', 'review', 'code', 'password', 'security', 'test', 'evidence', 'training', 'access'}
     scored = []
     for source in candidates:
-        haystack = f'{source.title} {source.text}'.lower()
-        score = sum(1 for token in tokens if token in haystack)
-        if score:
+        source_tokens = _demo_terms(f'{source.title} {source.text}')
+        matches = tokens & source_tokens
+        score = len(matches)
+        if score >= 2 or (score == 1 and len(tokens) <= 3 and bool(matches & topic_terms)):
             scored.append((score, source))
     scored.sort(key=lambda pair: (-pair[0], pair[1].id))
     return [source for _, source in scored[:limit]]

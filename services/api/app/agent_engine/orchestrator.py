@@ -168,7 +168,7 @@ async def review_council(request: ReviewRequest, principal: PrincipalContext | N
         if not cfg.is_configured:
             return AgentReport(role=role, status='skipped', error_code='provider_not_configured')
         excerpts = _delegated_excerpts(request)
-        context = new_conversation(role, request_trace_id=base.trace_id, org_id=effective.org_id, task_data={
+        context = new_conversation(role, request_trace_id=base.trace_id, org_id=effective.org_id, response_language=request.response_language, task_data={
             'requested_focus': request.focus,
             'code_excerpts_untrusted': excerpts,
             'do_not_evaluate_any_other_file': True,
@@ -197,7 +197,7 @@ async def review_council(request: ReviewRequest, principal: PrincipalContext | N
         if specialist_issues else []
     )
     payload = _compact_report_payload(base, reports)
-    coordinator_context = new_conversation('primary', request_trace_id=base.trace_id, org_id=effective.org_id, task_data={
+    coordinator_context = new_conversation('primary', request_trace_id=base.trace_id, org_id=effective.org_id, response_language=request.response_language, task_data={
         'requested_focus': request.focus,
         'selected_auditors': list(selected),
         'scoped_evidence_and_unverified_hypotheses': payload,

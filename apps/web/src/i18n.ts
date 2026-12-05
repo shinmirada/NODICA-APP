@@ -2,6 +2,9 @@
 export type Language = "es" | "en";
 const english: Record<string, string> = {
   "TU ESPACIO DE TRABAJO": "YOUR WORKSPACE",
+  "Entender mi ruta de incorporación": "Understand my onboarding path",
+  "¿Cómo creo una rama de trabajo?": "How do I create a work branch?",
+  "¿Dónde guardo las credenciales?": "Where should I store credentials?",
   "Las decisiones y publicaciones que realices aparecerán en este historial local.": "Your decisions and publications will appear in this local activity history.",
   "No hay resultados verificados del backend para esta revisión.": "No verified backend results are available for this review.",
   "Severidad:": "Severity:",

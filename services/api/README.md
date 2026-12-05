@@ -1,56 +1,66 @@
-# NÓDICA API · Fase 04 (base demostrativa)
+# NÓDICA API — FastAPI backend
 
-**Versión:** 0.3.0. **Lenguaje:** Python 3.12+; FastAPI, Pydantic, httpx, pruebas pytest.
+Python 3.12+, FastAPI, Pydantic, pytest. **Hackathon MVP, not production software.**
 
-## Servicios lógicos actuales
+[English overview](../../README.md) · [Resumen en español](../../README.es.md) · [Judge demo guide](../../docs/en/JUDGE_DEMO_GUIDE.md)
 
-- `app/agent_engine/` — NÓDICA Code Core y auditores de código (`primary`, `security`, `quality`).
-- `app/training_core/` — Learning Core realmente independiente (`training`), contexto pedagógico, currículo, memoria efímera y delegación explícita.
-- `app/company_context/` — reglas y fuentes **ficticias** de demostración, de solo lectura.
-- `app/messaging/` — contratos de eventos tipados y publicador RabbitMQ **opcional, no conectado a rutas**.
-- `app/providers/` — adaptador HTTP a proveedores permitidos; no ejecuta herramientas.
-- `app/auth/` — token local de demostración (NO seguridad empresarial).
+## Architecture
 
-## Instalación en Windows
+- `app/training_core/` — independent **Learning Core**, source-grounded answers, limited in-memory session context and optional model provider. Its credentials and history are not inherited from Code Core.
+- `app/agent_engine/` — **Code Core** with a Primary synthesizer and independently configured Security/Quality auditors.
+- `app/reviews/` — deterministic static pattern checks, not code execution.
+- `app/company_context/demo.json` — versioned **synthetic** onboarding, privacy and secure-development sources. The editable React Documents library does not rewrite or re-index this corpus.
+- `app/providers/` — bounded HTTP calls to configured providers; no arbitrary browser-provided provider URLs or tool execution.
+- `app/auth/` and `app/tenants/` — development/demo token and limited tenant-aware controls, **not enterprise identity certification**.
+- `app/messaging/` — prototype event contracts; no integrated production RabbitMQ consumer.
 
-```powershell
-cd services/api
+## Windows development (CMD)
+
+From repository root:
+
+```cmd
+cd services\api
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e '.[dev]'
-$env:NODICA_DEMO_TOKEN='un-token-largo-de-prueba'
-python -m pytest -q
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+set "NODICA_DEMO_TOKEN=YOUR_OWN_RANDOM_PRIVATE_TOKEN"
+set "NODICA_ALLOW_EXTERNAL_LLM=false"
+.venv\Scripts\python.exe -m pytest -q
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Visita `http://127.0.0.1:8000/docs` para Swagger. Para pruebas de laboratorio elige `Authorize` e introduce el token de demo en `X-Nodica-Demo-Token`.
+Test-only static features do not require external API keys. The frontend requires its own Vite terminal configured with the **same demo token**. Swagger: `http://127.0.0.1:8000/docs`; public health check: `/api/v1/health`. Generate secrets locally, never save them in committed files.
 
-## Core de capacitación, memoria y evidencia
+## Routes used by the web UI
 
-`POST /api/v1/training/ask` acepta `question`, `session_id` opcional, `allow_external=false` y `synthetic_data_confirmed=false`. Devuelve `mode`, `session_id`, `citations`, `policy_version`, `context_id` de invocación si hubo un LLM, y `warnings`. No existe upload de material: el currículo y las fuentes ficticias se definen en el servidor. El contexto de entrenamiento contiene la lección aprobada, reglas y los últimos tres turnos de la **misma sesión didáctica**; no recibe nada de los chats de los auditores.
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /api/v1/training/ask` | Independent training assistant with citations, session and guarded optional LLM |
+| `POST /api/v1/reviews/scan` | Deterministic static review |
+| `POST /api/v1/reviews/council` | Source review with optional Security, Quality and Primary agent reports |
+| `GET /api/v1/agents/status` | Backend capability and configured-provider status |
+| `GET /api/v1/health` | Health check |
 
-`POST /api/v1/training/delegate-review` requiere un objeto `review` con el contrato `ReviewRequest`. Es **una petición explícita** de delegación, no una llamada autónoma decidida por un texto de la IA. Code Core devuelve el análisis y Learning Core solo conserva un resumen técnico breve en su sesión. En el MVP no se ejecuta ni modifica código.
+Other laboratory endpoints may exist but are **not** a supported production organizational document management service. The `/api/v1/knowledge/*` experimental routes are disabled by default and restricted to synthetic test workflows.
 
-El alias anterior `/api/v1/assistant/ask` sigue funcionando, ahora utilizando Learning Core (sin exponer `session_id` debido al contrato heredado). Para continuidad conversacional, utilizar `/api/v1/training/ask`.
+## Language and retrieval
 
-## Modelos por rol, sin herencia de claves
+The request contracts support an EN/ES response preference; prompts ask model agents to respond in the selected language. Retrieving supporting sources is lexical/deterministic with bilingual matching improvements in the local integration, **not semantic RAG or unconstrained open-web question answering**. Original source texts and identifiers can remain Spanish, even when the response is requested in English.
 
-El archivo `.env.example` muestra `NODICA_PRIMARY_*`, `NODICA_SECURITY_*`, `NODICA_QUALITY_*` y `NODICA_TRAINING_*`. Cada rol tiene configuración independiente y límites de salida diferentes. Se permite conexión a DeepSeek/Qwen **solo** con opción habilitada en el servidor, consentimiento explícito por solicitud y material sintético.
+Recommended synthetic training questions:
 
-No se debe colocar API keys en Vite, en el navegador ni en GitHub. La selección de modelo y endpoint **no** son campos que el cliente pueda controlar. Sin credenciales propias del Learning Core, no se toman prestadas las credenciales del Code Core.
+- `How should a new Horizon Labs employee request minimum access permissions?`
+- `¿Cómo solicito permisos para un nuevo empleado?`
 
-## Seguridad implantada / pendiente
+Questions unrelated to approved sources can correctly return an abstention even if the external provider and two consent flags are enabled. The backend is source-grounded by design.
 
-**Implantada (demo):** Pydantic `extra=forbid`, límite de carga y rutas, token compartido local, prompts en archivos servidor, ausencia de herramientas de ejecución, salida de auditor con evidencia cotejada, memoria efímera por clave de sesión y alcance *de demostración*, API de agentes no confiable para datos reales.
+## Optional external models
 
-**Pendiente (compañero):** usuario autenticado, tenant/ACL de documentos y memoria, secretos gestionados, consentimientos reales, cuotas y proveedor alternativo, RAG semántico autorizado, prompt-injection red team, auditoría segura, SAST, broker consumidor y gateway/TLS.
+`NODICA_ALLOW_EXTERNAL_LLM` is off by default. For approved synthetic test material only, configure the Training provider independently of Primary, Security and Quality in **backend process environment variables**. Groq is one supported option; `scripts/Configurar_Consejo_Groq.ps1` prompts for the three Code Core keys in a PowerShell process. It does **not** configure the Training key. Provider rate limits and external outages can affect results; multiple API keys do not increase an organization's free quota.
 
-**Punto crítico:** la memoria de demostración usa el mismo principal para todos los portadores del token de prueba. No es aislamiento real entre usuarios. Nunca compartir el token de laboratorio ni subir datos reales. Tampoco se garantiza prevenir todas las inyecciones de prompt.
+External calls require server enablement **and** per-request `allow_external` and `synthetic_data_confirmed`. Suspected secrets/PII can be blocked heuristically, but the filter is not comprehensive DLP. No real confidential code should be supplied.
 
-Lea `README_FASE04.md` y `docs/es/FASE_04_CORE_CAPACITACION_Y_MICROSERVICIOS.md` para integración y planificación.
+## Known limitations
 
-## Integration hardening and synthetic knowledge lab (v1.5)
+No production OAuth/OIDC/JWKS, enterprise authorization and retention, authenticated content ingestion, semantic vector DB, durable multi-worker deduplication, active RabbitMQ consumer, TLS gateway, automated patching, source execution, full prompt-injection immunity, or third-party security certification. Static matches and agent hypotheses must be reviewed by a human.
 
-`GET /api/v1/health` and existing agent endpoints remain compatible. The optional laboratory at `/api/v1/knowledge/*` is OFF by default (`NODICA_ENABLE_DEMO_KNOWLEDGE_API=false`) and must never be enabled in production. It requires a valid test JWT, the `admin` role for mutations, explicit synthetic-data confirmation and an existing `org_id` claim. All tenant filtering is server-derived. Documents are in memory only (no semantic search or persistence).
-
-Outbound provider requests are blocked on detectable PII/credential patterns, but this is NOT a complete DLP implementation. Worker duplicate suppression is limited to a single process; RabbitMQ still requires a transactional job journal, consumer and DLQ integration. See `../../docs/es/INTEGRACION_FASE05_RESULTADOS.md`.
+At a local integration checkpoint the user reported **125 passed** Python tests with one deprecation warning. Run the suite again on any deployment target; this number is not a guarantee for future changes.

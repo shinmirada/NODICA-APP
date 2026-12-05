@@ -1,32 +1,43 @@
-# NÓDICA frontend
+# NÓDICA — React frontend
 
-Interfaz React y Vite para el MVP. Incluye integración con FastAPI y pantallas de evaluación con datos sintéticos.
+The user interface is a React + TypeScript + Vite application with Monaco for read-only sample code review. It communicates with the local FastAPI backend; some workflows remain browser-local.
 
-## Iniciar
+[Project README (English)](../../README.md) · [README en español](../../README.es.md) · [Judge workflow](../../docs/en/JUDGE_DEMO_GUIDE.md)
 
-Con Node.js 20.19 o superior, desde apps/web:
+## Local startup
 
-```powershell
+Node.js 22 recommended. Start **FastAPI first** and set the same private `NODICA_DEMO_TOKEN` in the **Vite process**. From `apps/web/`:
+
+```cmd
+set "NODICA_DEMO_TOKEN=THE_SAME_PRIVATE_BACKEND_TOKEN"
 npm ci
 npm run dev
 ```
 
-Para compilar: `npm run build`. Para revisar la distribución: `npm run preview`.
+Open `http://127.0.0.1:5173`. Production build: `npm run build`; local dist preview: `npm run preview`. The Vite `/api` development proxy targets `http://127.0.0.1:8000` and attaches the demo token within Vite (not browser source code). No secrets should be committed or placed in `VITE_*` variables.
 
-## Integraciones reales
+## API-backed screens
 
-- Learning Core: POST /api/v1/training/ask, historial de sesión, citas, errores y cancelación. La IA externa requiere consentimiento y configuración del servidor.
-- Code Core: POST /api/v1/reviews/council, análisis estático y consejo de agentes cuando corresponde. Conserva hallazgos, evidencias, advertencias y estados reales. No ejecuta código ni pruebas.
-- Estado de servicios: GET /api/v1/agents/status, configuración de modelos, proveedor y capacidades informadas por el servidor. Configurado no significa operativo.
+- **AI assistant / Learning Core** — `POST /api/v1/training/ask`: session-aware, source-grounded responses; external model use needs backend configuration and explicit synthetic-data consent. Language changes influence the request. If the available source corpus cannot support a query, the backend can abstain. This is expected.
+- **Code review / Code Core** — `POST /api/v1/reviews/council`: static patterns and optional independent agents, source evidence, report and warnings. **No source code execution or automatic correction**.
+- **Administration > AI services** — `GET /api/v1/agents/status`: reports configured providers/capabilities, not guaranteed availability or remaining quota.
 
-Vite redirige /api a http://127.0.0.1:8000 y, si está configurado, adjunta NODICA_DEMO_TOKEN desde el servidor de desarrollo. No incluir credenciales en el código ni en la entrega. Sin backend se puede revisar la interfaz, pero las consultas muestran sus errores reales.
+## Browser-local screens
 
-## Estado local y límites
+Learning progress, user profile, organization display, document library, demo invitations, certain policy edits, review decisions and activity are stored in browser-local state. They are **not** synchronized as real enterprise records. Editing or publishing browser-local documents does not update the server's authorized Learning Core sources. Browser role selections are **not** server authentication.
 
-El perfil, organización visual, aprendizaje, biblioteca, invitaciones, decisiones y actividad se guardan en localStorage con prefijo nodica. Las preferencias de respuesta son locales y no se envían al modelo. La biblioteca no se sincroniza con las fuentes del asistente; su reindexación no está disponible. Las invitaciones no envían correos. El selector de roles cambia la vista y no autentica. No se ofrece auditoría corporativa, aislamiento empresarial ni RAG semántico terminado.
+## Safe test questions
 
-Monaco, carga de archivos, exportación JSON, impresión a PDF, Markdown seguro y citas conservan sus flujos. Los hallazgos requieren validación humana. Utilizar únicamente datos sintéticos autorizados al solicitar IA externa.
+English:
 
-## Revisión visual
+> How should a new Horizon Labs employee request minimum access permissions?
 
-Recorrer Inicio, Mi aprendizaje, Asistente IA, Revisión de código, Reporte técnico, Documentos y todas las pestañas de Administración. Revisar perfil, búsqueda, ayuda, casillas, cuadros de diálogo, teclado y ventanas pequeñas. La integración completa requiere el backend configurado.
+Spanish:
+
+> ¿Cómo solicito permisos para un nuevo empleado?
+
+These prompts align with the **fictional** approved onboarding/privacy sources. Other questions may be answered, but unsupported questions can correctly receive an insufficient-sources response. Select the matching UI language and check both consent controls only if using authorized **synthetic** material with an external model.
+
+For Code Core, use the bundled `metrics` sample. The `average` function divides by `values.length` without checking an empty array; inspect the static finding and (if authorized/configured) the Security, Quality and Primary agent reports.
+
+See the [English demo guide](../../docs/en/JUDGE_DEMO_GUIDE.md) or [Spanish demo guide](../../docs/es/GUIA_DEMOSTRACION_JUECES.md). Use a browser window wide enough for the Monaco explorer and evidence panel. No semantic RAG, durable organizational permissions, or production audit trail is implied.

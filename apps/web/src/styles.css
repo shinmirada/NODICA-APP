@@ -3746,3 +3746,29 @@ select {
   .topbar > .row:first-child > .top-org { display: none; }
   .top-actions { gap: 6px; }
 }
+
+/* Locale guidance is compact and stays within the chat composer. */
+.question-language-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 0.65rem;
+  border: 1px solid #c9d5f7;
+  border-radius: 0.75rem;
+  background: #f0f4ff;
+  color: #283c73;
+  font-size: 0.85rem;
+}
+.question-language-alert button {
+  color: #2448d4;
+  background: #fff;
+  border: 1px solid #bacafa;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
