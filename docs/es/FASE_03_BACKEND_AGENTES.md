@@ -1,3 +1,5 @@
+> **DOCUMENTO HISTÓRICO — NO REPRESENTA EL ESTADO VIGENTE DEL MVP (5 de diciembre de 2026).** Registra una fase anterior o una propuesta. Consulta el [estado verificado del MVP](ESTADO_ACTUAL_MVP.md) para conocer las funciones integradas. Los planes y pasos de importación antiguos no acreditan servicios empresariales implementados.
+
 > **Registro histórico de fase 03.** La arquitectura vigente está en `README_FASE04.md` y en `docs/es/FASE_04_CORE_CAPACITACION_Y_MICROSERVICIOS.md`. El mentor ahora es el Learning Core independiente; la versión 03 se conserva como referencia de evolución.
 
 # NÓDICA — Fase 03 · Fundamentos del backend multiagente

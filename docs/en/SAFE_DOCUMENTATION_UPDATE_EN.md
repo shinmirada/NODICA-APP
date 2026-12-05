@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT THE CURRENT MVP STATUS (December 5, 2026).** This document captures a prior phase or proposed architecture. For what is integrated today, use the [verified MVP status](CURRENT_MVP_STATUS.md). Planned controls and prior integration instructions must not be presented as shipped enterprise features.
+
 # Safe documentation update · NÓDICA revision 1.3
 
 This ZIP contains documentation and contributor rules only. No web or API code is included. The phase 04 backend package is separate and should be integrated using its own `README_FASE04.md`.

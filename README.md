@@ -8,6 +8,10 @@
 
 [Español](README.es.md) · [Judge demo guide (English)](docs/en/JUDGE_DEMO_GUIDE.md) · [Guía de evaluación (español)](docs/es/GUIA_DEMOSTRACION_JUECES.md)
 
+[Current verified MVP status](docs/en/CURRENT_MVP_STATUS.md) · [Documentation index](docs/en/README.md) · [Spanish status](docs/es/ESTADO_ACTUAL_MVP.md)
+
+**Publication provenance:** this MVP was developed on `integration/nodica-v1.5`. Its publication on `main` is managed through a reviewed pull request; consult the commit history to identify the current default-branch version. Historical phase documents remain in `docs/` and do not supersede the verified MVP status.
+
 ## What is NÓDICA?
 
 NÓDICA explores how coordinated AI agents can support two different workplace tasks in one interface:

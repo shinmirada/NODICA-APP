@@ -1,3 +1,5 @@
+> **Alcance (diciembre de 2026):** contrato de diseño para separar contextos de agentes. Leer junto al [estado actual del MVP](ESTADO_ACTUAL_MVP.md); no equivale a auditoría o garantía de seguridad empresarial.
+
 > **Registro histórico de fase 03.** La arquitectura vigente está en `README_FASE04.md` y en `docs/es/FASE_04_CORE_CAPACITACION_Y_MICROSERVICIOS.md`. El mentor ahora es el Learning Core independiente; la versión 03 se conserva como referencia de evolución.
 
 # NÓDICA — Contrato de delegación y aislamiento de contextos

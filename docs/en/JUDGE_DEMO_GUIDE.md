@@ -1,5 +1,8 @@
 # NÓDICA — Judge demonstration and testing guide
 
+> **System capabilities and limitations:** [current verified MVP status](CURRENT_MVP_STATUS.md). This demo requires a configured local FastAPI; the public GitHub repo is source code, not a hosted web application.
+
+
 **For:** SLAY HACKS 2026 reviewers and team members
 **Language:** English by default; Spanish also available
 **Status:** Local hackathon MVP with **fictional reference data**, not a production deployment.

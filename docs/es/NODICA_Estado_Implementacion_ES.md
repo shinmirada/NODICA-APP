@@ -1,3 +1,5 @@
+> **DOCUMENTO HISTÓRICO — NO REPRESENTA EL ESTADO VIGENTE DEL MVP (5 de diciembre de 2026).** Registra una fase anterior o una propuesta. Consulta el [estado verificado del MVP](ESTADO_ACTUAL_MVP.md) para conocer las funciones integradas. Los planes y pasos de importación antiguos no acreditan servicios empresariales implementados.
+
 > **Actualización:** este estado histórico (v1.3) fue superado por la integración local de diciembre. Para el estado validado, consultar [INTEGRACION_FASE05_RESULTADOS.md](INTEGRACION_FASE05_RESULTADOS.md). No implica despliegue en GitHub.
 
 # NÓDICA | Estado de implementación y contratos — revisión 1.3

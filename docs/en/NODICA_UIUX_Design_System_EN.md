@@ -1,11 +1,13 @@
-> **CURRENT UPDATE (v1.3, November 23, 2026):** the advanced frontend is published on its feature branch, the phase-04 backend is delivered as a synthetic demo package, and full-stack integration / enterprise controls are pending. See the addendum below and [implementation status](NODICA_Implementation_Status_EN.md). Earlier target-state sections are design intentions, not a deployed system.
-
 ---
 title: "NÓDICA | UI/UX Design and Visual System"
 subtitle: "An enterprise workspace for contextual agents, guided onboarding and evidence-based engineering"
 author: "NÓDICA · Product Design"
 date: "November 2026"
 ---
+
+> **HISTORICAL RECORD — NOT THE CURRENT MVP STATUS (December 5, 2026).** This document captures a prior phase or proposed architecture. For what is integrated today, use the [verified MVP status](CURRENT_MVP_STATUS.md). Planned controls and prior integration instructions must not be presented as shipped enterprise features.
+
+> **HISTORICAL UPDATE (v1.3, November 23, 2026):** the advanced frontend is published on its feature branch, the phase-04 backend is delivered as a synthetic demo package, and full-stack integration / enterprise controls are pending. See the addendum below and [implementation status](NODICA_Implementation_Status_EN.md). Earlier target-state sections are design intentions, not a deployed system.
 
 > **Document status:** conceptual design specification, revision 1.3. The screenshots and flow descriptions are proposed interfaces. The starter web application implements only the branded foundation and a real API connectivity indicator; onboarding, company assistant, code judges and administration are not operational yet.
 

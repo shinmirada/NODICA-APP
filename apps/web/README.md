@@ -1,5 +1,8 @@
 # NÓDICA — React frontend
 
+> **Latest verified scope:** [English status](../../docs/en/CURRENT_MVP_STATUS.md) · [Estado en español](../../docs/es/ESTADO_ACTUAL_MVP.md). Browser-local features are not server-backed enterprise services.
+
+
 The user interface is a React + TypeScript + Vite application with Monaco for read-only sample code review. It communicates with the local FastAPI backend; some workflows remain browser-local.
 
 [Project README (English)](../../README.md) · [README en español](../../README.es.md) · [Judge workflow](../../docs/en/JUDGE_DEMO_GUIDE.md)

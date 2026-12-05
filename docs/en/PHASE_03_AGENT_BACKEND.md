@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT THE CURRENT MVP STATUS (December 5, 2026).** This document captures a prior phase or proposed architecture. For what is integrated today, use the [verified MVP status](CURRENT_MVP_STATUS.md). Planned controls and prior integration instructions must not be presented as shipped enterprise features.
+
 > **Historical phase 03 record.** Current architecture: `README_FASE04.md` and `docs/en/PHASE_04_TRAINING_CORE_AND_SERVICE_BOUNDARIES.md`. The mentor is now an independent Learning Core.
 
 # NÓDICA — Phase 03 · Multi-agent backend foundation

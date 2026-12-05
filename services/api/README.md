@@ -1,5 +1,8 @@
 # NÓDICA API — FastAPI backend
 
+> **Latest verified scope:** [English status](../../docs/en/CURRENT_MVP_STATUS.md) · [Estado en español](../../docs/es/ESTADO_ACTUAL_MVP.md). Distinguish demo JWT/tenant foundations from production security.
+
+
 Python 3.12+, FastAPI, Pydantic, pytest. **Hackathon MVP, not production software.**
 
 [English overview](../../README.md) · [Resumen en español](../../README.es.md) · [Judge demo guide](../../docs/en/JUDGE_DEMO_GUIDE.md)

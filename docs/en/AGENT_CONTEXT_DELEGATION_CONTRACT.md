@@ -1,3 +1,5 @@
+> **Scope note (December 2026):** architectural contract for agent context boundaries. Read alongside the [current MVP status](CURRENT_MVP_STATUS.md); do not interpret it as a formal security audit or production guarantee.
+
 > **Historical phase 03 record.** Current architecture: `README_FASE04.md` and `docs/en/PHASE_04_TRAINING_CORE_AND_SERVICE_BOUNDARIES.md`. The mentor is now an independent Learning Core.
 
 # NÓDICA — Agent delegation and context isolation contract

@@ -1,3 +1,5 @@
+> **DOCUMENTO HISTÓRICO — NO REPRESENTA EL ESTADO VIGENTE DEL MVP (5 de diciembre de 2026).** Registra una fase anterior o una propuesta. Consulta el [estado verificado del MVP](ESTADO_ACTUAL_MVP.md) para conocer las funciones integradas. Los planes y pasos de importación antiguos no acreditan servicios empresariales implementados.
+
 # NÓDICA — Instalación de la fase 03 en Windows (Git CMD y PowerShell)
 
 > El ZIP contiene rutas relativas al monorepo. **No** descomprimas sus archivos dentro de `services/api/`; hazlo **en la raíz** del repositorio, estando en `feature/backend`. La interfaz frontend no se modifica.

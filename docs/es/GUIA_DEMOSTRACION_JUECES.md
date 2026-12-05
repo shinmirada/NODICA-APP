@@ -1,5 +1,8 @@
 # NÓDICA — Guía de demostración para jueces
 
+> **Funciones y limitaciones verificadas:** [estado actual del MVP](ESTADO_ACTUAL_MVP.md). El repositorio público contiene código y documentación, no una aplicación web desplegada permanentemente.
+
+
 **Evento:** SLAY HACKS 2026
 **Idioma recomendado para jurados internacionales:** inglés (`EN`)
 **Alcance:** MVP de hackathon con **datos ficticios**, no servicio de producción.

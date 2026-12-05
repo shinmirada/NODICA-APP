@@ -1,3 +1,5 @@
+> **ARCHIVO HISTÓRICO (2 de diciembre de 2026).** Esta fase fue superada por la integración pública posterior. Consultar [estado verificado del MVP](docs/es/ESTADO_ACTUAL_MVP.md) y [versión inglesa](docs/en/CURRENT_MVP_STATUS.md).
+
 # NÓDICA · Entrega de integración fase 05 (v1.5)
 
 Este ZIP es un **árbol de trabajo fusionado**. No contiene `.git`, no representa un commit o pull request y no altera ninguna rama remota.

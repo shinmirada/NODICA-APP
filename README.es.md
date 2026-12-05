@@ -8,6 +8,10 @@
 
 [English](README.md) · [Guía de evaluación](docs/es/GUIA_DEMOSTRACION_JUECES.md) · [Judge demo guide](docs/en/JUDGE_DEMO_GUIDE.md)
 
+[Estado verificado del MVP](docs/es/ESTADO_ACTUAL_MVP.md) · [Índice documental](docs/es/README.md) · [Estado en inglés](docs/en/CURRENT_MVP_STATUS.md)
+
+**Origen de la entrega:** el MVP se desarrolló en `integration/nodica-v1.5`. Su publicación en `main` se gestiona mediante un pull request revisado; consulta el historial de commits para identificar la versión vigente de la rama principal. Los documentos históricos de `docs/` no sustituyen este estado verificado.
+
 ## Qué es NÓDICA
 
 NÓDICA integra dos flujos independientes de asistencia mediante IA:

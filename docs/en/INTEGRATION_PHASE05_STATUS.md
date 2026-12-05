@@ -1,3 +1,5 @@
+> **HISTORICAL RECORD — NOT THE CURRENT MVP STATUS (December 5, 2026).** This document captures a prior phase or proposed architecture. For what is integrated today, use the [verified MVP status](CURRENT_MVP_STATUS.md). Planned controls and prior integration instructions must not be presented as shipped enterprise features.
+
 # NÓDICA · Controlled integration and Phase 05 hardening
 
 **Date:** December 2, 2026 · **Delivery:** clean merged working-tree ZIP, not a Git commit.
