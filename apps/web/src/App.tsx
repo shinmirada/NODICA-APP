@@ -173,7 +173,20 @@ function Button({
   );
 }
 function agentLabel(value: string) {
-  return ({ PRIMARY: "Principal", SECURITY: "Seguridad", QUALITY: "Calidad", completed: "Completado", failed: "Falló", skipped: "Omitido", running: "En curso", pending: "Pendiente" } as Record<string, string>)[value] || value;
+  return ({ PRIMARY: "Principal", SECURITY: "Seguridad", QUALITY: "Calidad", primary: "Principal", security: "Seguridad", quality: "Calidad", training: "Capacitación", completed: "Completado", failed: "Falló", skipped: "Omitido", running: "En curso", pending: "Pendiente" } as Record<string, string>)[value] || value;
+}
+const findingCopy: Record<string, string> = {
+  "possible-empty-average": "Posible promedio de un arreglo vacío",
+  "Possible division by zero if values is an empty array.": "Si el arreglo está vacío, el cálculo puede producir una división por cero.",
+  "Define the empty-array behavior and add a guard and a test case.": "Define cómo manejar un arreglo vacío, agrega una validación y crea una prueba para ese caso.",
+  "Pattern findings may be false positives. No source code was executed.": "Las coincidencias de patrones pueden ser falsos positivos. No se ejecutó código fuente.",
+  "Model observations are not verified findings. Human review is mandatory.": "Las observaciones de los modelos no son hallazgos verificados. Se requiere revisión humana.",
+};
+function findingText(value: string): string {
+  return findingCopy[value] ?? value;
+}
+function severityText(value: string): string {
+  return ({ low: "baja", medium: "media", high: "alta", critical: "crítica" } as Record<string, string>)[value] ?? value;
 }
 function Empty({
   icon: Icon = FileText,
@@ -479,7 +492,7 @@ export default function App() {
     chatAbort.current?.abort();
     chatAbort.current = null;
     setBusy(false);
-    notify("Consulta cancelada en la interfaz");
+    notify("Consulta cancelada. Comprueba el estado antes de volver a enviarla.");
   }
   async function runScan() {
     if (scan.status === "running") return;
@@ -558,7 +571,7 @@ export default function App() {
     setUploadState("Validando " + f.name + "…");
     if (f.size > 2_000_000 || !f.name.match(/\.(txt|md)$/i)) {
       setUploadState(
-        "Archivo rechazado. Usa .txt o .md de hasta 2 MB para esta demostración.",
+        "Archivo rechazado. Selecciona un .txt o .md de hasta 2 MB.",
       );
       return;
     }
@@ -685,18 +698,18 @@ export default function App() {
           <section key={finding.id} className="panel" style={{ padding: 12, marginBottom: 12 }}>
             <div className="row wrap">
               <Badge tone={finding.severity === "high" || finding.severity === "critical" ? "warning" : "info"}>
-                Severidad: {finding.severity}
+                Severidad: {severityText(finding.severity)}
               </Badge>
               <Badge>Revisión humana requerida</Badge>
             </div>
-            <h3 className="finding-title">{finding.rule}</h3>
-            <p>{finding.description}</p>
+            <h3 className="finding-title" title={finding.rule}>{findingText(finding.rule)}</h3>
+            <p>{findingText(finding.description)}</p>
             <div className="evidence-facts">
               <div><span>Archivo y línea</span><strong>{finding.file}:{finding.line}</strong></div>
-              <div><span>Origen</span><strong>{finding.origin} · {finding.confidence}</strong></div>
+              <div><span>Origen</span><strong title={`${finding.origin} · ${finding.confidence}`}>{finding.origin === "static_rule" ? "Regla estática" : finding.origin} · {finding.confidence === "pattern_match_unverified" ? "Patrón sin verificar" : finding.confidence}</strong></div>
               <div><span>Evidencia</span><code>{finding.evidence}</code></div>
             </div>
-            <div className="notice info"><Lightbulb size={18}/><p>{finding.mitigation}</p></div>
+            <div className="notice info"><Lightbulb size={18}/><p>{findingText(finding.mitigation)}</p></div>
           </section>
         ))}
         {report.arbiter_summary && (
@@ -726,7 +739,7 @@ export default function App() {
               </div>
             ))}
           </div>
-          {report.warnings.map((warning, index) => <p className="supporting" key={index}>{warning}</p>)}
+          {report.warnings.map((warning, index) => <p className="supporting" key={index}>{findingText(warning)}</p>)}
         </details>
         {decisionReason && <div className="notice"><CheckCircle2 size={18}/><p><strong>Decisión local:</strong> {decision} — {decisionReason}</p></div>}
       </>
@@ -806,8 +819,7 @@ export default function App() {
             </div>
             <h2>El conocimiento de tu equipo, a una pregunta.</h2>
             <p>
-              Consulta procedimientos y políticas con fuentes claras y el
-              contexto de {company}.
+              Consulta procedimientos y políticas a través del asistente con fuentes identificadas y referencias verificables.
             </p>
             <div className="suggestion-preview">
               <MessageSquare size={17} />
@@ -817,7 +829,7 @@ export default function App() {
               Abrir el asistente <Sparkles size={16} />
             </Button>
             <span className="supporting">
-              <LockKeyhole size={13} /> Fuentes autorizadas del entorno
+              <LockKeyhole size={13} /> Citas disponibles cuando existen fuentes
             </span>
           </section>
         </div>
@@ -851,7 +863,7 @@ export default function App() {
               r: "Documentos" as Route,
               icon: FileText,
               title: "Biblioteca de equipo",
-              text: "Una fuente común de conocimiento.",
+              text: "Consulta y organiza las referencias del espacio.",
               meta: published.length + " documentos publicados",
             },
           ]
@@ -913,8 +925,7 @@ export default function App() {
             </span>
             <h3>Las buenas respuestas muestran de dónde vienen.</h3>
             <p>
-              En NÓDICA puedes consultar la fuente, su versión y la evidencia
-              detrás de cada sugerencia.
+              NÓDICA muestra fuentes en el asistente y evidencias en los informes de revisión. Las sugerencias requieren criterio humano.
             </p>
             <button className="inline-link" onClick={() => setModal("about")}>
               Conocer cómo funciona
@@ -1020,7 +1031,7 @@ export default function App() {
                 ))}
                 <div className="notice">
                   <CircleHelp size={18} />
-                  <p>Los módulos se habilitan al verificar el paso anterior.</p>
+                  <p>La siguiente actividad se habilita cuando completas la anterior. El avance se guarda en este navegador.</p>
                 </div>
               </section>
               <section className="panel lesson-content">
@@ -1268,7 +1279,7 @@ export default function App() {
                         <div className="row">
                           <strong>NÓDICA</strong>
                           <Badge tone={m.error ? "warning" : "neutral"}>
-                            {m.error ? "Error de conexión" : m.mode === "llm" ? "Respuesta con LLM" : m.mode === "blocked_local" ? "Bloqueada por seguridad" : m.mode ? "Respuesta basada en fuentes" : "Consulta anterior de ejemplo"}
+                            {m.error ? "No se pudo completar" : m.mode === "llm" ? "Respuesta con IA" : m.mode === "blocked_local" ? "Consulta restringida" : m.mode ? "Respuesta basada en fuentes" : "Consulta guardada"}
                           </Badge>
                         </div>
                         <div className="ai-markdown">
@@ -1422,7 +1433,7 @@ export default function App() {
               <Folder size={18} />
             </span>
             <strong>metrics</strong>
-            <Badge>Proyecto de ejemplo</Badge>
+            <Badge>Archivos de referencia</Badge>
             <span className="divider" />
             <span className="supporting">
               {Object.keys(files).length} archivos locales
@@ -1444,7 +1455,7 @@ export default function App() {
         {scan.status === "running" && (
           <div className="panel scan-progress" role="status">
             <div className="row between"><strong>Analizando código…</strong><Button onClick={cancelScan}>Cancelar</Button></div>
-            <p>Petición en curso. El servidor puede aplicar reglas locales o, si hubo consentimiento y configuración, consultar auditores LLM.</p>
+            <p>Se está analizando el archivo. Si autorizaste la IA externa, el servidor también puede consultar auditores especializados.</p>
           </div>
         )}
         {scan.status === "error" && (
@@ -1460,7 +1471,7 @@ export default function App() {
               <strong>Análisis completado</strong>
             </div>
             <span>
-              {scan.report?.findings.length ?? 0} posibles hallazgos · Modo: {scan.report?.mode === "council" ? "Consejo de agentes" : scan.report?.mode === "static_only" ? "Análisis estático" : scan.report?.mode ?? "Desconocido"}
+              {scan.report?.findings.length ?? 0} hallazgos por revisar · Modo: {scan.report?.mode === "council" ? "Consejo de agentes" : scan.report?.mode === "static_only" ? "Análisis estático" : scan.report?.mode ?? "Desconocido"}
               · {(scan.duration / 1000).toFixed(1)} s observados
             </span>
             <button
@@ -1609,7 +1620,7 @@ export default function App() {
       <>
         {titleBlock(
           "El conocimiento, en su lugar.",
-          "Fuentes de " + company + ", con contexto, responsable y versión.",
+          "Organiza documentos del espacio con estado, responsable y versión. Los cambios se guardan localmente.",
           canManage ? (
             <Button
               variant="primary"
@@ -1659,7 +1670,7 @@ export default function App() {
                   : "Solo vigentes"}
               </strong>
               <p>
-                {canManage ? "Borradores por revisar" : "Documentos de interfaz local"}
+                {canManage ? "Borradores por revisar" : "Documentos disponibles"}
               </p>
             </div>
           </div>
@@ -1794,7 +1805,7 @@ export default function App() {
         <div className="notice info">
           <Lightbulb size={18} />
           <p>
-            Los cambios en esta biblioteca se guardan en este dispositivo y aún no se sincronizan con las fuentes del asistente.
+            Esta biblioteca se administra en el navegador. Publicar aquí no actualiza automáticamente las fuentes consultadas por Learning Core.
           </p>
         </div>
       </>
@@ -1804,8 +1815,8 @@ export default function App() {
     return (
       <>
         {titleBlock(
-          "Hallazgos y evidencias verificables.",
-          "Resultado del análisis y evidencias para revisión técnica.",
+          "Hallazgos y evidencias para revisión.",
+          "Revisa las evidencias del análisis antes de registrar una decisión.",
           <div className="row wrap">
             <Button
               disabled={scan.status !== "completed"}
@@ -1837,7 +1848,7 @@ export default function App() {
                 </Button>
               }
             >
-              Inicia una revisión mediante FastAPI para consultar las coincidencias de reglas y las evidencias devueltas.
+              Inicia una revisión de código para consultar posibles hallazgos y sus evidencias. No se ejecutará el archivo.
             </Empty>
           </section>
         ) : (
@@ -2038,7 +2049,7 @@ export default function App() {
                 <div className="notice">
                   <LockKeyhole size={17} />
                   <p>
-                    Estos cambios se guardan en este navegador y actualizan la presentación del espacio de referencia.
+                    El nombre se actualiza solo en esta interfaz. No modifica la organización ni los permisos del servidor.
                   </p>
                 </div>
                 <Button type="submit" variant="primary">
@@ -2085,11 +2096,11 @@ export default function App() {
             <div className="panel-heading">
               <div>
                 <h2>Personas y permisos</h2>
-                <p>Roles para cada responsabilidad.</p>
+                <p>Administra las personas y roles visibles en este navegador.</p>
               </div>
               <Button variant="primary" onClick={() => setModal("invite")}>
                 <Plus size={16} />
-                Invitar persona
+                Registrar persona
               </Button>
             </div>
             <div className="table-scroll">
@@ -2154,8 +2165,7 @@ export default function App() {
             <div className="notice">
               <Users size={18} />
               <p>
-                Las invitaciones se guardan localmente. No se envían correos
-                desde este frontend.
+                Las personas y sus roles se registran solo en este navegador. No se envían invitaciones ni se conceden permisos en el servidor.
               </p>
             </div>
           </section>
@@ -2165,7 +2175,7 @@ export default function App() {
             <div className="panel-heading">
               <div>
                 <h2>Ruta de incorporación</h2>
-                <p>Ingeniería · 5 módulos · 43 minutos estimados</p>
+                <p>Ingeniería · 5 módulos · avance local</p>
               </div>
               <Badge tone={assigned ? "success" : "neutral"}>
                 {assigned ? "Asignada a Ana" : "Sin asignar"}
@@ -2259,7 +2269,7 @@ export default function App() {
                     log("Nueva versión de guía publicada · " + changeNote);
                     setChangeNote("");
                     notify(
-                      "Política publicada. Las citas anteriores conservan su versión.",
+                      "Versión publicada en la biblioteca local. Las fuentes del asistente no se actualizan automáticamente.",
                     );
                   }}
                 >
@@ -2275,8 +2285,8 @@ export default function App() {
                   <Badge tone="success">Obligatoria</Badge>
                 </div>
                 <div>
-                  <span>Documentos del asistente</span>
-                  <strong>Solo publicados</strong>
+                  <span>Fuentes de Learning Core</span>
+                  <strong>Gestionadas por el servidor</strong>
                 </div>
                 <div>
                   <span>Correcciones automáticas</span>
@@ -2290,8 +2300,7 @@ export default function App() {
               <div className="notice info">
                 <ShieldCheck size={18} />
                 <p>
-                  Las reglas se representan en esta interfaz. Su aplicación real
-                  necesita un servidor.
+                  Estas opciones describen el comportamiento previsto. Los cambios locales de políticas no modifican las reglas del backend.
                 </p>
               </div>
             </section>
@@ -2301,13 +2310,13 @@ export default function App() {
           <>
             <div className="notice info"><Sparkles size={19}/><p>Estado de los servicios de IA. Consulta la disponibilidad y configuración informadas por el servidor.</p></div>
             <section className="panel">
-              <div className="panel-heading"><h2>Estado de los servicios de IA</h2><Badge tone={agentStatus ? "success" : "warning"}>{agentStatus ? "Respuesta de la API" : "Sin conexión"}</Badge></div>
-              <details className="details"><summary>Información técnica</summary><p>Consulta: <code>/api/v1/agents/status</code>. Las credenciales se configuran en el servidor.</p></details>
+              <div className="panel-heading"><h2>Estado de los servicios de IA</h2><Badge tone={agentStatus ? "success" : "warning"}>{agentStatus ? "Datos recibidos" : "Estado no disponible"}</Badge></div>
+              <details className="details"><summary>Información técnica</summary><p>Consulta: <code>/api/v1/agents/status</code>. Las credenciales se configuran en el servidor.</p>{agentStatus && <p>Ámbito: <code>{agentStatus.company_scope}</code> · Autenticación: <code>{agentStatus.auth_mode}</code></p>}</details>
               {agentStatusError && <p role="alert">{agentStatusError}</p>}
               {agentStatus ? (
                 <>
                   <div className="summary-rows">
-                    <div><span>Entorno y organización del servidor</span><strong>{agentStatus.company_scope} · {agentStatus.auth_mode}</strong></div>
+                    <div><span>Comunicación con el servidor</span><strong>Disponible</strong></div>
                     <div><span>LLM externo habilitado</span><strong>{agentStatus.external_llm_enabled ? "Sí (requiere consentimiento por solicitud)" : "No"}</strong></div>
                     <div><span>Escáner estático</span><strong>{agentStatus.static_scanner ? "Disponible" : "No disponible"}</strong></div>
                     <div><span>RAG semántico</span><strong>{agentStatus.semantic_rag ? "Disponible" : "No implementado"}</strong></div>
@@ -2315,29 +2324,29 @@ export default function App() {
                   <div className="agent-grid">
                     {Object.entries(agentStatus.models).map(([roleName, model]) => (
                       <div key={roleName}><span className="app-icon small pale"><Sparkles size={16}/></span>
-                        <strong>{roleName}</strong><Badge tone={model.configured ? "success" : "neutral"}>{model.configured ? `Configurado: ${model.provider}` : "No configurado"}</Badge>
+                        <strong>{agentLabel(roleName)}</strong><Badge tone={model.configured ? "success" : "neutral"}>{model.configured ? `Configurado: ${model.provider}` : "No configurado"}</Badge>
                       </div>
                     ))}
                   </div>
                 </>
-              ) : <p>Comprueba que FastAPI esté activo y que Vite esté configurado con el token de laboratorio.</p>}
+              ) : <p>No fue posible obtener el estado del servidor. Comprueba que el servicio esté iniciado y vuelve a intentarlo.</p>}
               <div className="row wrap top-gap">
                 <Button onClick={() => {
                   setAgentStatusError("");
                   getAgentsStatus().then(setAgentStatus).catch((err: unknown) => setAgentStatusError(err instanceof Error ? err.message : "No se pudo consultar la API"));
                 }}><RotateCcw size={16}/> Actualizar estado</Button>
-                <Button onClick={() => navigate("Asistente IA")}><MessageSquare size={16}/> Probar Learning Core</Button>
-                <Button onClick={() => navigate("Revisión de código")}><Code2 size={16}/> Probar Code Core</Button>
+                <Button onClick={() => navigate("Asistente IA")}><MessageSquare size={16}/> Abrir Learning Core</Button>
+                <Button onClick={() => navigate("Revisión de código")}><Code2 size={16}/> Abrir Code Core</Button>
               </div>
             </section>
-            <div className="notice" style={{ marginTop: 16 }}><LockKeyhole size={18}/><p>Las credenciales se gestionan en el servidor. El contenido creado en otras secciones permanece en este navegador. No envíes código privado ni documentos reales al proveedor externo.</p></div>
+            <div className="notice" style={{ marginTop: 16 }}><LockKeyhole size={18}/><p>Las credenciales se gestionan en el servidor. El contenido creado en otras secciones permanece en este navegador. No envíes código confidencial ni documentos reales al proveedor externo.</p></div>
           </>
         )}
         {adminTab === "Actividad" && (
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Actividad registrada en este dispositivo</h2>
+                <h2>Actividad de este espacio local</h2>
                 <p>Registro local de publicaciones, módulos y decisiones.</p>
               </div>
               <Badge>{audit.length} eventos</Badge>
@@ -2355,7 +2364,7 @@ export default function App() {
           <span className="brand-symbol">
             <Layers3 size={30} />
           </span>
-          <Badge tone="ai">TE DAMOS LA BIENVENIDA</Badge>
+          <Badge tone="ai">VISTA PREVIA DE INCORPORACIÓN</Badge>
           <h1>Tu próximo capítulo comienza en {company}.</h1>
           <p>
             Lucía Fernández te invita a conocer el equipo y preparar tu primera
@@ -2382,14 +2391,14 @@ export default function App() {
               setDone(0);
               setLesson(0);
               setAssigned(true);
-              log("Invitación de demostración aceptada");
+              log("Recorrido local de incorporación iniciado");
               navigate("Mi aprendizaje");
             }}
           >
-            Aceptar y comenzar
+            Iniciar recorrido
           </Button>
           <p className="supporting">
-            Recorrido de demostración · Reinicia el avance de esta ruta
+            Este recorrido restablece el avance de aprendizaje guardado en este navegador.
           </p>
         </section>
       </div>
@@ -2488,7 +2497,7 @@ export default function App() {
           </button>
           <div className="demo-label">
             <span className="status-dot" />
-            Entorno de evaluación
+            Datos de referencia
           </div>
         </div>
         <button className="sidebar-profile" onClick={() => setModal("profile")}>
@@ -2580,7 +2589,7 @@ export default function App() {
           )}
           <footer className="page-footer">
             <span>
-              NÓDICA <span>·</span> Enterprise Intelligence Platform
+              NÓDICA <span>·</span> Asistencia y revisión con inteligencia artificial
             </span>
             <span>
               <LockKeyhole size={12} />
@@ -2694,7 +2703,7 @@ export default function App() {
                 </Button>
               )}
               {source.status === "Publicado" && (
-                <Button disabled><RotateCcw size={16} />Reindexación no disponible</Button>
+                <p className="supporting">La sincronización de esta fuente con Learning Core no está disponible.</p>
               )}
             </div>
           )}
@@ -2712,7 +2721,7 @@ export default function App() {
                 about: "Evidencia antes de decidir",
                 memory: "Preferencias de respuesta",
                 notifications: "Avisos del espacio",
-                invite: "Invitar a una persona",
+                invite: "Registrar persona",
                 upload: "Añadir una fuente",
                 clearChat: "Eliminar historial",
               } as Record<string, string>
@@ -2823,8 +2832,7 @@ export default function App() {
               <div className="notice">
                 <LockKeyhole size={18} />
                 <p>
-                  Esta demo contiene una única organización. Los permisos y el
-                  aislamiento real se implementan en el servidor.
+                  Esta versión muestra un único espacio de referencia. Cambiar de organización o asignar permisos empresariales no está habilitado desde esta pantalla.
                 </p>
               </div>
               {canManage && (
@@ -2849,8 +2857,7 @@ export default function App() {
               <div className="notice info">
                 <MessageSquare size={19} />
                 <p>
-                  Puedes pedir ayuda con tu ruta, accesos o una política que no
-                  cubra tu caso. Este prototipo no envía mensajes.
+                  Para dudas sobre tu ruta, accesos o políticas, consulta al responsable por los canales de tu organización. Esta pantalla no envía mensajes.
                 </p>
               </div>
               <Button
@@ -2894,7 +2901,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-              <Badge>Frontend con datos simulados</Badge>
+              <Badge>Fuentes y organización de referencia</Badge>
             </>
           )}
           {modal === "memory" && (
@@ -2949,8 +2956,8 @@ export default function App() {
                   <FileText size={22} />
                 </span>
                 <div>
-                  <strong>Tu conocimiento está actualizado</strong>
-                  <p>Consulta la última versión de la guía de ingeniería.</p>
+                  <strong>Biblioteca y aprendizaje</strong>
+                  <p>Consulta el documento disponible en la biblioteca de este espacio.</p>
                 </div>
               </div>
               {published.find((d) => d.id === "engineering") && (
@@ -2990,10 +2997,10 @@ export default function App() {
                     status: "Invitado",
                   },
                 ]);
-                log("Invitación local creada · " + inviteEmail);
+                log("Persona registrada localmente · " + inviteEmail);
                 setInviteEmail("");
                 setModal(null);
-                notify("Invitación guardada. No se envió ningún correo.");
+                notify("Persona registrada en este navegador. No se envió ningún correo.");
               }}
             >
               <label>
@@ -3018,11 +3025,11 @@ export default function App() {
                 </select>
               </label>
               <p className="supporting">
-                Organización: {company}. Invitación local de demostración.
+                Espacio: {company}. Este registro es local y no enviará correos ni habilitará acceso.
               </p>
               <div className="modal-actions">
                 <Button type="submit" variant="primary">
-                  Registrar invitación de ejemplo
+                  Guardar persona localmente
                 </Button>
               </div>
             </form>
