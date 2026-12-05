@@ -3688,3 +3688,61 @@ select {
   .sidebar nav a { padding-block: 9px; }
   .sidebar-note { display: none; }
 }
+
+/* Keep the language selector as a compact toolbar control, not a form field.
+   The base `select` rule is full-width and would otherwise overflow the header. */
+.locale-switch {
+  display: block;
+  box-sizing: border-box;
+  flex: 0 0 66px;
+  width: 66px;
+  min-width: 66px;
+  max-width: 66px;
+  height: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 5px 23px 5px 10px;
+  border: 1px solid #dce3ee;
+  border-radius: 9px;
+  background-color: #fff;
+  background-position: right 8px center;
+  color: #283656;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+}
+.locale-switch:focus-visible {
+  outline: 2px solid #4563e9;
+  outline-offset: 2px;
+}
+/* Protect the original header proportions at intermediate screen widths. */
+.topbar { min-width: 0; }
+.topbar > .row:first-child { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+.topbar > .row:first-child > strong { overflow: hidden; text-overflow: ellipsis; }
+.top-actions { flex: 0 0 auto; min-width: 0; }
+.global-search { min-width: 0; }
+@media (max-width: 1000px) and (min-width: 768px) {
+  .top-actions { gap: 10px; }
+  .global-search kbd { margin-left: 4px; }
+}
+@media (max-width: 767px) {
+  .locale-switch {
+    flex-basis: 54px;
+    width: 54px;
+    min-width: 54px;
+    max-width: 54px;
+    height: 32px;
+    min-height: 32px;
+    padding: 5px 19px 5px 7px;
+    background-position: right 5px center;
+  }
+  .topbar > .row:first-child { flex: 1 1 auto; }
+  .topbar > .row:first-child > .top-org { max-width: 120px; }
+}
+@media (max-width: 440px) {
+  .topbar > .row:first-child > .top-org { display: none; }
+  .top-actions { gap: 6px; }
+}

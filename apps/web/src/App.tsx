@@ -63,6 +63,7 @@ import {
 } from "./data";
 import type { editor } from "monaco-editor";
 import Markdown from "react-markdown";
+import { translate, type Language } from "./i18n";
 import remarkGfm from "remark-gfm";
 import {
   askTraining, reviewCode, getAgentsStatus,
@@ -239,7 +240,7 @@ function Modal({
     >
       <div className="modal-head">
         <h2 id="modal-title">{title}</h2>
-        <button className="icon-btn" onClick={onClose} aria-label="Cerrar">
+        <button className="icon-btn" onClick={onClose} aria-label="Cerrar / Close">
           <X size={20} />
         </button>
       </div>
@@ -248,6 +249,8 @@ function Modal({
   );
 }
 export default function App() {
+  const [language, setLanguage] = useStored<Language>("language", "en");
+  const tr = (value: string) => translate(value, language);
   const [route, setRoute] = useState<Route>(() => decodeRoute());
   const [role, setRole] = useStored<Role>("role", "Administrador");
   const [docs, setDocs] = useStored<Doc[]>("docs", initialDocs);
@@ -350,10 +353,11 @@ export default function App() {
     return () => removeEventListener("hashchange", onHash);
   }, []);
   useEffect(() => {
-    document.title = route + " · NÓDICA";
+    document.documentElement.lang = language;
+    document.title = tr(route) + " · NÓDICA";
     window.scrollTo(0, 0);
     mainRef.current?.focus({ preventScroll: true });
-  }, [route]);
+  }, [route, language]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(""), 4500);
@@ -477,7 +481,7 @@ export default function App() {
           threadId,
           sessionId: previous?.sessionId,
           question: clean,
-          answer: err instanceof Error ? err.message : "No fue posible conectar con la API de NÓDICA.",
+          answer: err instanceof Error ? err.message : tr("No fue posible conectar con la API de NÓDICA."),
           error: true,
         },
       ]);
@@ -530,7 +534,7 @@ export default function App() {
         status: "error", phase: 0,
         duration: Math.round(performance.now() - scanStart.current),
         file, content, finding: false,
-        errorMessage: err instanceof Error ? err.message : "Error inesperado al revisar el código.",
+        errorMessage: err instanceof Error ? err.message : tr("Error inesperado al revisar el código."),
       });
     } finally {
       if (scanAbort.current === controller) scanAbort.current = null;
@@ -646,9 +650,9 @@ export default function App() {
   ) => (
     <div className="page-heading">
       <div>
-        <div className="eyebrow">TU ESPACIO DE TRABAJO</div>
-        <h1>{title}</h1>
-        <p>{description}</p>
+        <div className="eyebrow">{tr("TU ESPACIO DE TRABAJO")}</div>
+        <h1>{tr(title)}</h1>
+        <p>{tr(description)}</p>
       </div>
       {action}
     </div>
@@ -656,7 +660,7 @@ export default function App() {
   const sourceButton = (d: Doc) => (
     <button className="source-link" onClick={() => openSource(d)}>
       <FileText size={15} />
-      {d.title}
+      {tr(d.title)}
       <span>v{d.version}</span>
       <ExternalLink size={13} />
     </button>
@@ -673,7 +677,7 @@ export default function App() {
               <strong>{a.text}</strong>
               <p>
                 {a.actor} ·{" "}
-                {new Date(a.date).toLocaleString("es-CO", {
+                {new Date(a.date).toLocaleString(language === "en" ? "en-US" : "es-CO", {
                   timeZone: "America/Bogota",
                   dateStyle: "short",
                   timeStyle: "short",
@@ -684,39 +688,35 @@ export default function App() {
         ))}
       </div>
     ) : (
-      <Empty icon={History} title="Todo comienza aquí">
-        Las decisiones y publicaciones que realices aparecerán en este historial
-        local.
-      </Empty>
+      <Empty icon={History} title={tr("Todo comienza aquí")}>{" "}{tr("Las decisiones y publicaciones que realices aparecerán en este historial local.")}{" "}</Empty>
     );
   function evidence() {
     const report = scan.report;
-    if (!report) return <p>No hay resultados verificados del backend para esta revisión.</p>;
+    if (!report) return <p>{tr("No hay resultados verificados del backend para esta revisión.")}</p>;
     return (
       <>
         {report.findings.map((finding) => (
           <section key={finding.id} className="panel" style={{ padding: 12, marginBottom: 12 }}>
             <div className="row wrap">
-              <Badge tone={finding.severity === "high" || finding.severity === "critical" ? "warning" : "info"}>
-                Severidad: {severityText(finding.severity)}
+              <Badge tone={finding.severity === "high" || finding.severity === "critical" ? "warning" : "info"}>{" "}{tr("Severidad:")}{" "}{tr(severityText(finding.severity))}
               </Badge>
-              <Badge>Revisión humana requerida</Badge>
+              <Badge>{tr("Revisión humana requerida")}</Badge>
             </div>
-            <h3 className="finding-title" title={finding.rule}>{findingText(finding.rule)}</h3>
-            <p>{findingText(finding.description)}</p>
+            <h3 className="finding-title" title={finding.rule}>{tr(findingText(finding.rule))}</h3>
+            <p>{tr(findingText(finding.description))}</p>
             <div className="evidence-facts">
-              <div><span>Archivo y línea</span><strong>{finding.file}:{finding.line}</strong></div>
-              <div><span>Origen</span><strong title={`${finding.origin} · ${finding.confidence}`}>{finding.origin === "static_rule" ? "Regla estática" : finding.origin} · {finding.confidence === "pattern_match_unverified" ? "Patrón sin verificar" : finding.confidence}</strong></div>
-              <div><span>Evidencia</span><code>{finding.evidence}</code></div>
+              <div><span>{tr("Archivo y línea")}</span><strong>{finding.file}:{finding.line}</strong></div>
+              <div><span>{tr("Origen")}</span><strong title={`${finding.origin} · ${finding.confidence}`}>{finding.origin === "static_rule" ? tr("Regla estática") : finding.origin} · {finding.confidence === "pattern_match_unverified" ? tr("Patrón sin verificar") : finding.confidence}</strong></div>
+              <div><span>{tr("Evidencia")}</span><code>{finding.evidence}</code></div>
             </div>
-            <div className="notice info"><Lightbulb size={18}/><p>{findingText(finding.mitigation)}</p></div>
+            <div className="notice info"><Lightbulb size={18}/><p>{tr(findingText(finding.mitigation))}</p></div>
           </section>
         ))}
         {report.arbiter_summary && (
           <div className="notice info">
             <Sparkles size={18} />
             <div className="code-core-summary">
-              <strong>Resumen Code Core:</strong>
+              <strong>{tr("Resumen Code Core:")}</strong>
               <div className="code-core-markdown">
                 <Markdown remarkPlugins={[remarkGfm]} skipHtml components={{ img: () => null }}>
                   {report.arbiter_summary}
@@ -726,22 +726,22 @@ export default function App() {
           </div>
         )}
         <details className="details">
-          <summary>Estado real de los agentes y advertencias</summary>
+          <summary>{tr("Estado real de los agentes y advertencias")}</summary>
           <div className="trace">
             {report.agent_reports.map((agent) => (
               <div key={agent.role}>
                 <ShieldCheck size={18}/>
                 <section>
-                  <strong>{agentLabel(agent.role)}: {agentLabel(agent.status)}</strong>
-                  <p>{agent.model || "Sin invocación de modelo externo"}{agent.error_code && <span role="alert"> · Error: {agent.error_code}</span>}</p>
+                  <strong>{tr(agentLabel(agent.role))}: {tr(agentLabel(agent.status))}</strong>
+                  <p>{agent.model || "Sin invocación de modelo externo"}{agent.error_code && <span role="alert">{" "}{tr("· Error:")}{" "}{agent.error_code}</span>}</p>
                   {agent.claims.map((c, i) => <p key={i}>{c.claim} — {c.recommendation}</p>)}
                 </section>
               </div>
             ))}
           </div>
-          {report.warnings.map((warning, index) => <p className="supporting" key={index}>{findingText(warning)}</p>)}
+          {report.warnings.map((warning, index) => <p className="supporting" key={index}>{tr(findingText(warning))}</p>)}
         </details>
-        {decisionReason && <div className="notice"><CheckCircle2 size={18}/><p><strong>Decisión local:</strong> {decision} — {decisionReason}</p></div>}
+        {decisionReason && <div className="notice"><CheckCircle2 size={18}/><p><strong>{tr("Decisión local:")}</strong> {tr(decision)} — {decisionReason}</p></div>}
       </>
     );
   }
@@ -752,8 +752,7 @@ export default function App() {
           "Buen día, Ana",
           "Tu siguiente paso, el conocimiento de tu equipo y todo lo que necesitas para avanzar.",
           <div className="date-label">
-            <span className="status-dot" />
-            Espacio de trabajo · {company}
+            <span className="status-dot" />{" "}{tr("Espacio de trabajo ·")}{" "}{company}
           </div>,
         )}
         <div className="home-hero-grid">
@@ -767,28 +766,27 @@ export default function App() {
             </div>
             <div className="hero-content">
               <div className="hero-label">
-                <GraduationCap size={19} /> TU DESARROLLO, PASO A PASO
-              </div>
+                <GraduationCap size={19} />{" "}{tr("TU DESARROLLO, PASO A PASO")}{" "}</div>
               <h2>
                 {assigned
-                  ? "Haz espacio para\nlo que viene."
-                  : "Tu aprendizaje\ncomienza aquí."}
+                  ? tr("Haz espacio para\nlo que viene.")
+                  : tr("Tu aprendizaje\ncomienza aquí.")}
               </h2>
               <p>
                 {assigned
-                  ? "Continúa tu incorporación a ingeniería. Un paso más cerca de tu primera contribución."
-                  : "Aún no tienes una ruta asignada. Consulta con tu responsable."}
+                  ? tr("Continúa tu incorporación a ingeniería. Un paso más cerca de tu primera contribución.")
+                  : tr("Aún no tienes una ruta asignada. Consulta con tu responsable.")}
               </p>
               {assigned && (
                 <>
                   <div className="progress-meta">
-                    <span>Incorporación de ingeniería</span>
+                    <span>{tr("Incorporación de ingeniería")}</span>
                     <strong>{done * 20}%</strong>
                   </div>
                   <progress
                     value={done}
                     max={5}
-                    aria-label="Avance de incorporación"
+                    aria-label={tr("Avance de incorporación")}
                   />
                   <div className="hero-footer">
                     <Button
@@ -796,17 +794,15 @@ export default function App() {
                       onClick={() => navigate("Mi aprendizaje")}
                     >
                       {done === 5
-                        ? "Ver mi capacitación"
-                        : "Continuar capacitación"}
+                        ? tr("Ver mi capacitación")
+                        : tr("Continuar capacitación")}
                     </Button>
-                    <span>{done} de 5 módulos</span>
+                    <span>{done}{" "}{tr("de 5 módulos")}</span>
                   </div>
                 </>
               )}
               {!assigned && (
-                <Button variant="light" onClick={() => setModal("help")}>
-                  Consultar con mi responsable
-                </Button>
+                <Button variant="light" onClick={() => setModal("help")}>{" "}{tr("Consultar con mi responsable")}{" "}</Button>
               )}
             </div>
           </section>
@@ -815,30 +811,26 @@ export default function App() {
               <span className="app-icon mint">
                 <Sparkles size={24} />
               </span>
-              <Badge tone="ai">TU MENTOR IA</Badge>
+              <Badge tone="ai">{tr("TU MENTOR IA")}</Badge>
             </div>
-            <h2>El conocimiento de tu equipo, a una pregunta.</h2>
-            <p>
-              Consulta procedimientos y políticas a través del asistente con fuentes identificadas y referencias verificables.
-            </p>
+            <h2>{tr("El conocimiento de tu equipo, a una pregunta.")}</h2>
+            <p>{" "}{tr("Consulta procedimientos y políticas a través del asistente con fuentes identificadas y referencias verificables.")}{" "}</p>
             <div className="suggestion-preview">
               <MessageSquare size={17} />
-              <span>¿Cómo creo mi primera rama?</span>
+              <span>{tr("¿Cómo creo mi primera rama?")}</span>
             </div>
-            <Button variant="primary" onClick={() => navigate("Asistente IA")}>
-              Abrir el asistente <Sparkles size={16} />
+            <Button variant="primary" onClick={() => navigate("Asistente IA")}>{" "}{tr("Abrir el asistente")}{" "}<Sparkles size={16} />
             </Button>
             <span className="supporting">
-              <LockKeyhole size={13} /> Citas disponibles cuando existen fuentes
-            </span>
+              <LockKeyhole size={13} />{" "}{tr("Citas disponibles cuando existen fuentes")}{" "}</span>
           </section>
         </div>
         <div className="section-heading">
           <div>
-            <h2>Tu trabajo, conectado</h2>
-            <p>Accesos a las herramientas de tu día a día.</p>
+            <h2>{tr("Tu trabajo, conectado")}</h2>
+            <p>{tr("Accesos a las herramientas de tu día a día.")}</p>
           </div>
-          <Badge>{role}</Badge>
+          <Badge>{tr(role)}</Badge>
         </div>
         <div className="quick-grid">
           {[
@@ -856,8 +848,8 @@ export default function App() {
               text: "Cada hallazgo, con evidencia.",
               meta:
                 scan.status === "completed"
-                  ? "Última revisión disponible"
-                  : "Listo para tu primer análisis",
+                  ? tr("Última revisión disponible")
+                  : tr("Listo para tu primer análisis"),
             },
             {
               r: "Documentos" as Route,
@@ -880,9 +872,9 @@ export default function App() {
                   </span>
                   <ChevronRight size={18} />
                 </div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-                <div className="quick-meta">{item.meta}</div>
+                <h3>{tr(item.title)}</h3>
+                <p>{tr(item.text)}</p>
+                <div className="quick-meta">{tr(item.meta)}</div>
               </button>
             ))}
         </div>
@@ -890,15 +882,13 @@ export default function App() {
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Lo nuevo en tu espacio</h2>
-                <p>Conocimiento que sigue evolucionando.</p>
+                <h2>{tr("Lo nuevo en tu espacio")}</h2>
+                <p>{tr("Conocimiento que sigue evolucionando.")}</p>
               </div>
               <button
                 className="inline-link"
                 onClick={() => navigate("Documentos")}
-              >
-                Ver biblioteca
-              </button>
+              >{" "}{tr("Ver biblioteca")}{" "}</button>
             </div>
             {published.slice(0, 2).map((d) => (
               <button
@@ -910,9 +900,9 @@ export default function App() {
                   <FileText size={21} />
                 </span>
                 <div>
-                  <strong>{d.title}</strong>
+                  <strong>{tr(d.title)}</strong>
                   <p>
-                    {d.scope} · Actualizado el {d.date}
+                    {tr(d.scope)}{" "}{tr("· Actualizado el")}{" "}{d.date}
                   </p>
                 </div>
                 <Badge>v{d.version}</Badge>
@@ -921,15 +911,10 @@ export default function App() {
           </section>
           <section className="tip-panel">
             <span className="eyebrow">
-              <ShieldCheck size={16} /> CONFIANZA POR DISEÑO
-            </span>
-            <h3>Las buenas respuestas muestran de dónde vienen.</h3>
-            <p>
-              NÓDICA muestra fuentes en el asistente y evidencias en los informes de revisión. Las sugerencias requieren criterio humano.
-            </p>
-            <button className="inline-link" onClick={() => setModal("about")}>
-              Conocer cómo funciona
-            </button>
+              <ShieldCheck size={16} />{" "}{tr("CONFIANZA POR DISEÑO")}{" "}</span>
+            <h3>{tr("Las buenas respuestas muestran de dónde vienen.")}</h3>
+            <p>{" "}{tr("NÓDICA muestra fuentes en el asistente y evidencias en los informes de revisión. Las sugerencias requieren criterio humano.")}{" "}</p>
+            <button className="inline-link" onClick={() => setModal("about")}>{" "}{tr("Conocer cómo funciona")}{" "}</button>
           </section>
         </div>
       </>
@@ -942,22 +927,17 @@ export default function App() {
           "Tu incorporación, paso a paso",
           "Conoce cómo trabajamos y prepara tu primera contribución.",
           <Badge tone="info">
-            <GraduationCap size={14} /> Ingeniería
-          </Badge>,
+            <GraduationCap size={14} />{" "}{tr("Ingeniería")}{" "}</Badge>,
         )}
         {!assigned ? (
           <section className="panel">
             <Empty
               icon={GraduationCap}
-              title="Aún no tienes una ruta asignada"
+              title={tr("Aún no tienes una ruta asignada")}
               action={
-                <Button onClick={() => setModal("help")}>
-                  Consultar con mi responsable
-                </Button>
+                <Button onClick={() => setModal("help")}>{" "}{tr("Consultar con mi responsable")}{" "}</Button>
               }
-            >
-              Tu responsable te ayudará a encontrar el programa adecuado.
-            </Empty>
+            >{" "}{tr("Tu responsable te ayudará a encontrar el programa adecuado.")}{" "}</Empty>
           </section>
         ) : (
           <>
@@ -966,34 +946,34 @@ export default function App() {
                 <GraduationCap size={24} />
               </span>
               <div>
-                <strong>Incorporación de ingeniería</strong>
+                <strong>{tr("Incorporación de ingeniería")}</strong>
                 <p>
                   {done === 5
-                    ? "Ruta completada. Ya puedes repasar tus módulos."
-                    : "Tu progreso se guarda en este navegador."}
+                    ? tr("Ruta completada. Ya puedes repasar tus módulos.")
+                    : tr("Tu progreso se guarda en este navegador.")}
                 </p>
               </div>
               <div className="learning-progress">
                 <div className="row between">
-                  <span>{done} de 5 completados</span>
+                  <span>{done}{" "}{tr("de 5 completados")}</span>
                   <strong>{done * 20}%</strong>
                 </div>
                 <progress
                   value={done}
                   max={5}
-                  aria-label="Módulos completados"
+                  aria-label={tr("Módulos completados")}
                 />
               </div>
             </div>
             <div className="learning-layout">
               <section className="panel steps-panel">
                 <div className="panel-heading">
-                  <h2>Tu ruta</h2>
+                  <h2>{tr("Tu ruta")}</h2>
                   <Badge>43 min</Badge>
                 </div>
                 {lessons.map((l, i) => (
                   <button
-                    key={l.title}
+                    key={tr(l.title)}
                     disabled={i > done}
                     className={
                       "lesson-step " + (lesson === i ? "selected" : "")
@@ -1016,13 +996,13 @@ export default function App() {
                       )}
                     </span>
                     <div>
-                      <strong>{l.title}</strong>
+                      <strong>{tr(l.title)}</strong>
                       <p>
                         {l.time} ·{" "}
                         {i < done
-                          ? "Completado"
+                          ? tr("Completado")
                           : i === done
-                            ? "En curso"
+                            ? tr("En curso")
                             : "Bloqueado"}
                       </p>
                     </div>
@@ -1031,19 +1011,18 @@ export default function App() {
                 ))}
                 <div className="notice">
                   <CircleHelp size={18} />
-                  <p>La siguiente actividad se habilita cuando completas la anterior. El avance se guarda en este navegador.</p>
+                  <p>{tr("La siguiente actividad se habilita cuando completas la anterior. El avance se guarda en este navegador.")}</p>
                 </div>
               </section>
               <section className="panel lesson-content">
                 <div className="row between">
-                  <Badge tone="info">Módulo {lesson + 1} de 5</Badge>
+                  <Badge tone="info">{tr("Módulo")}{" "}{lesson + 1}{" "}{tr("de 5")}</Badge>
                   <span className="supporting">
                     <Clock3 size={14} />
-                    {lessons[lesson].time} de lectura y práctica
-                  </span>
+                    {lessons[lesson].time}{" "}{tr("de lectura y práctica")}{" "}</span>
                 </div>
-                <h2>{lessons[lesson].title}</h2>
-                <p className="lead">{lessons[lesson].description}</p>
+                <h2>{tr(lessons[lesson].title)}</h2>
+                <p className="lead">{tr(lessons[lesson].description)}</p>
                 <div className="lesson-illustration" aria-hidden="true">
                   <div className="ill-code">
                     <span />
@@ -1058,8 +1037,8 @@ export default function App() {
                     <Check size={24} />
                   </div>
                 </div>
-                <h3>Lo que necesitas saber</h3>
-                <p className="reading">{lessons[lesson].body}</p>
+                <h3>{tr("Lo que necesitas saber")}</h3>
+                <p className="reading">{tr(lessons[lesson].body)}</p>
                 {published.find((d) => d.id === lessons[lesson].source) &&
                   sourceButton(
                     published.find((d) => d.id === lessons[lesson].source)!,
@@ -1069,16 +1048,16 @@ export default function App() {
                     <span className="app-icon small pale">
                       <CheckCheck size={18} />
                     </span>
-                    <h3>Comprueba lo aprendido</h3>
+                    <h3>{tr("Comprueba lo aprendido")}</h3>
                   </div>
                   <fieldset disabled={lesson < done}>
-                    <legend>{lessons[lesson].question}</legend>
+                    <legend>{tr(lessons[lesson].question)}</legend>
                     {lessons[lesson].options.map((o, i) => (
                       <label
                         className={
                           "quiz-option " + (answer === i ? "chosen" : "")
                         }
-                        key={o}
+                        key={tr(o)}
                       >
                         <input
                           type="radio"
@@ -1090,20 +1069,20 @@ export default function App() {
                             setChecked(false);
                           }}
                         />
-                        {o}
+                        {tr(o)}
                       </label>
                     ))}
                   </fieldset>
                   {checked && answer !== lessons[lesson].correct && (
                     <div className="notice warning" role="alert">
                       <TriangleAlert size={18} />
-                      <p>Revisa el contenido y vuelve a intentarlo.</p>
+                      <p>{tr("Revisa el contenido y vuelve a intentarlo.")}</p>
                     </div>
                   )}
                   {lesson < done ? (
                     <div className="notice success">
                       <CheckCircle2 size={18} />
-                      <p>Actividad verificada y módulo completado.</p>
+                      <p>{tr("Actividad verificada y módulo completado.")}</p>
                     </div>
                   ) : (
                     <Button
@@ -1118,17 +1097,13 @@ export default function App() {
                         }
                       }}
                     >
-                      <Check size={16} />
-                      Verificar y completar
-                    </Button>
+                      <Check size={16} />{" "}{tr("Verificar y completar")}{" "}</Button>
                   )}
                 </div>
                 <div className="lesson-footer">
-                  <span>¿Necesitas más contexto?</span>
+                  <span>{tr("¿Necesitas más contexto?")}</span>
                   <Button onClick={() => navigate("Asistente IA")}>
-                    <Sparkles size={16} />
-                    Consultar al mentor
-                  </Button>
+                    <Sparkles size={16} />{" "}{tr("Consultar al mentor")}{" "}</Button>
                   {lesson < done && lesson < 4 && (
                     <Button
                       onClick={() => {
@@ -1136,9 +1111,7 @@ export default function App() {
                         setAnswer(null);
                         setChecked(false);
                       }}
-                    >
-                      Siguiente módulo
-                    </Button>
+                    >{" "}{tr("Siguiente módulo")}{" "}</Button>
                   )}
                 </div>
               </section>
@@ -1155,8 +1128,7 @@ export default function App() {
           "Una buena pregunta abre caminos.",
           "Consulta procedimientos y orientaciones respaldados por fuentes de referencia.",
           <Badge tone="ai">
-            <Sparkles size={14} /> Asistente empresarial
-          </Badge>,
+            <Sparkles size={14} />{" "}{tr("Asistente empresarial")}{" "}</Badge>,
         )}
         <div className="assistant-layout">
           <aside className="panel conversation-sidebar">
@@ -1168,10 +1140,8 @@ export default function App() {
                 notify("Escribe una nueva consulta");
               }}
             >
-              <Plus size={17} />
-              Nueva consulta
-            </Button>
-            <div className="small-heading">TUS CONVERSACIONES</div>
+              <Plus size={17} />{" "}{tr("Nueva consulta")}{" "}</Button>
+            <div className="small-heading">{tr("TUS CONVERSACIONES")}</div>
             {recentThreads.length ? (
               recentThreads.map((m) => (
                   <button
@@ -1186,16 +1156,12 @@ export default function App() {
                   </button>
                 ))
             ) : (
-              <p className="muted sidebar-empty">
-                Tus consultas aparecerán aquí.
-              </p>
+              <p className="muted sidebar-empty">{" "}{tr("Tus consultas aparecerán aquí.")}{" "}</p>
             )}
             <div className="conversation-bottom">
               <div className="notice">
                 <LockKeyhole size={17} />
-                <p>
-                  Fuentes sintéticas de referencia. No compartas datos reales.
-                </p>
+                <p>{" "}{tr("Fuentes sintéticas de referencia. No compartas datos reales.")}{" "}</p>
               </div>
               <button
                 className="inline-link"
@@ -1204,16 +1170,12 @@ export default function App() {
                   setModal("memory");
                 }}
               >
-                <Settings2 size={15} />
-                Preferencias de respuesta
-              </button>
+                <Settings2 size={15} />{" "}{tr("Preferencias de respuesta")}{" "}</button>
               {messages.length > 0 && (
                 <button
                   className="inline-link muted"
                   onClick={() => setModal("clearChat")}
-                >
-                  Eliminar historial local
-                </button>
+                >{" "}{tr("Eliminar historial local")}{" "}</button>
               )}
             </div>
           </aside>
@@ -1224,11 +1186,11 @@ export default function App() {
                   <Sparkles size={17} />
                 </span>
                 <div>
-                  <strong>Mentor NÓDICA</strong>
-                  <p>Fuentes de referencia · Learning Core</p>
+                  <strong>{tr("Mentor NÓDICA")}</strong>
+                  <p>{tr("Fuentes de referencia · Learning Core")}</p>
                 </div>
               </div>
-              <Badge tone="ai">{externalTraining && syntheticConfirmed ? "Consulta con IA externa solicitada" : "Consulta basada en fuentes"}</Badge>
+              <Badge tone="ai">{externalTraining && syntheticConfirmed ? tr("Consulta con IA externa solicitada") : tr("Consulta basada en fuentes")}</Badge>
             </div>
             <div className="chat-messages">
               {!activeMessages.length && !busy ? (
@@ -1236,11 +1198,8 @@ export default function App() {
                   <span className="mentor-orb">
                     <Sparkles size={34} />
                   </span>
-                  <h2>¿Qué quieres descubrir hoy?</h2>
-                  <p>
-                    Entiende un proceso, encuentra una política o da el
-                    siguiente paso en tu aprendizaje.
-                  </p>
+                  <h2>{tr("¿Qué quieres descubrir hoy?")}</h2>
+                  <p>{" "}{tr("Entiende un proceso, encuentra una política o da el siguiente paso en tu aprendizaje.")}{" "}</p>
                   <div className="prompt-grid">
                     {[
                       {
@@ -1260,9 +1219,7 @@ export default function App() {
                       </button>
                     ))}
                   </div>
-                  <p className="chat-disclaimer">
-                    Los documentos de referencia son sintéticos. La IA externa requiere tu consentimiento y la configuración del servidor.
-                  </p>
+                  <p className="chat-disclaimer">{" "}{tr("Los documentos de referencia son sintéticos. La IA externa requiere tu consentimiento y la configuración del servidor.")}{" "}</p>
                 </div>
               ) : (
                 activeMessages.map((m) => (
@@ -1279,7 +1236,7 @@ export default function App() {
                         <div className="row">
                           <strong>NÓDICA</strong>
                           <Badge tone={m.error ? "warning" : "neutral"}>
-                            {m.error ? "No se pudo completar" : m.mode === "llm" ? "Respuesta con IA" : m.mode === "blocked_local" ? "Consulta restringida" : m.mode ? "Respuesta basada en fuentes" : "Consulta guardada"}
+                            {m.error ? tr("No se pudo completar") : m.mode === "llm" ? tr("Respuesta con IA") : m.mode === "blocked_local" ? tr("Consulta restringida") : m.mode ? tr("Respuesta basada en fuentes") : tr("Consulta guardada")}
                           </Badge>
                         </div>
                         <div className="ai-markdown">
@@ -1293,34 +1250,28 @@ export default function App() {
                         </div>
                         {m.citations && m.citations.length > 0 && (
                           <div className="citation-wrap">
-                            <span className="small-heading">Fuentes consultadas</span>
+                            <span className="small-heading">{tr("Fuentes consultadas")}</span>
                             {m.citations.map((citation) => (
                               <div key={citation.id} className="muted">
-                                <FileText size={14} /> {citation.title} · v{citation.version}
+                                <FileText size={14} /> {tr(citation.title)} · v{citation.version}
                               </div>
                             ))}
                           </div>
                         )}
                         {m.source && (
                           <div className="citation-wrap">
-                            <span className="small-heading">
-                              FUENTE CONSULTADA
-                            </span>
+                            <span className="small-heading">{" "}{tr("FUENTE CONSULTADA")}{" "}</span>
                             {sourceButton(m.source)}
                           </div>
                         )}
                         {m.error ? (
                           <div className="row wrap">
                             <Button onClick={() => ask(m.question)}>
-                              <RotateCcw size={15} />
-                              Reintentar
-                            </Button>
+                              <RotateCcw size={15} />{" "}{tr("Reintentar")}{" "}</Button>
                           </div>
                         ) : (
                           (!m.source && !m.citations?.length) && (
-                            <Button onClick={() => setModal("help")}>
-                              Consultar con mi responsable
-                            </Button>
+                            <Button onClick={() => setModal("help")}>{" "}{tr("Consultar con mi responsable")}{" "}</Button>
                           )
                         )}
                       </div>
@@ -1332,8 +1283,8 @@ export default function App() {
                 <div className="ai-message loading" role="status">
                   <Sparkles size={20} />
                   <div>
-                    <strong>Consultando fuentes autorizadas</strong>
-                    <p>Preparando respuesta y consultando fuentes…</p>
+                    <strong>{tr("Consultando fuentes autorizadas")}</strong>
+                    <p>{tr("Preparando respuesta y consultando fuentes…")}</p>
                   </div>
                 </div>
               )}
@@ -1346,12 +1297,10 @@ export default function App() {
                 ask(chatInput);
               }}
             >
-              <label className="sr-only" htmlFor="chat-question">
-                Tu consulta al mentor
-              </label>
+              <label className="sr-only" htmlFor="chat-question">{" "}{tr("Tu consulta al mentor")}{" "}</label>
               <textarea
                 id="chat-question"
-                placeholder="Pregunta sobre el conocimiento de tu equipo…"
+                placeholder={tr("Pregunta sobre el conocimiento de tu equipo…")}
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => {
@@ -1364,33 +1313,28 @@ export default function App() {
                 disabled={busy}
               />
               <div className="consent-options">
-                <label><input type="checkbox" checked={syntheticConfirmed} onChange={(event) => setSyntheticConfirmed(event.target.checked)}/> Solo datos totalmente sintéticos</label>
-                <label><input type="checkbox" checked={externalTraining} onChange={(event) => setExternalTraining(event.target.checked)}/> Permitir LLM externo para esta conversación</label>
+                <label><input type="checkbox" checked={syntheticConfirmed} onChange={(event) => setSyntheticConfirmed(event.target.checked)}/>{" "}{tr("Solo datos totalmente sintéticos")}</label>
+                <label><input type="checkbox" checked={externalTraining} onChange={(event) => setExternalTraining(event.target.checked)}/>{" "}{tr("Permitir LLM externo para esta conversación")}</label>
               </div>
-              {externalTraining && !syntheticConfirmed && <p className="supporting">Para autorizar salida externa debes confirmar que la pregunta y las fuentes sean completamente sintéticas.</p>}
+              {externalTraining && !syntheticConfirmed && <p className="supporting">{tr("Para autorizar salida externa debes confirmar que la pregunta y las fuentes sean completamente sintéticas.")}</p>}
               <div className="compose-bottom">
                 <span>
-                  <LockKeyhole size={13} />
-                  Entorno de evaluación · Fuentes de referencia
-                </span>
+                  <LockKeyhole size={13} />{" "}{tr("Entorno de evaluación · Fuentes de referencia")}{" "}</span>
                 {busy ? (
-                  <Button onClick={cancelAsk}>Cancelar</Button>
+                  <Button onClick={cancelAsk}>{tr("Cancelar")}</Button>
                 ) : (
                   <Button
                     variant="primary"
                     type="submit"
                     disabled={!chatInput.trim()}
-                    aria-label="Enviar consulta"
+                    aria-label={tr("Enviar consulta")}
                   >
                     <Send size={17} />
                   </Button>
                 )}
               </div>
             </form>
-            <p className="chat-note">
-              Verifica las fuentes antes de tomar una decisión. NÓDICA puede
-              abstenerse si falta información.
-            </p>
+            <p className="chat-note">{" "}{tr("Verifica las fuentes antes de tomar una decisión. NÓDICA puede abstenerse si falta información.")}{" "}</p>
           </section>
         </div>
       </>
@@ -1404,9 +1348,7 @@ export default function App() {
           "Explora el código y entiende la evidencia antes de decidir.",
           <div className="row wrap">
             <label className="btn secondary upload-label">
-              <Upload size={16} />
-              Cargar archivo
-              <input
+              <Upload size={16} />{" "}{tr("Cargar archivo")}{" "}<input
                 type="file"
                 accept=".py,.ts,.tsx,.js,.jsx,.java,.go,.json,.yml,.yaml"
                 onChange={(e) => {
@@ -1422,8 +1364,8 @@ export default function App() {
             >
               <Play size={16} />
               {scan.status === "completed"
-                ? "Nueva revisión"
-                : "Iniciar revisión"}
+                ? tr("Nueva revisión")
+                : tr("Iniciar revisión")}
             </Button>
           </div>,
         )}
@@ -1433,11 +1375,10 @@ export default function App() {
               <Folder size={18} />
             </span>
             <strong>metrics</strong>
-            <Badge>Archivos de referencia</Badge>
+            <Badge>{tr("Archivos de referencia")}</Badge>
             <span className="divider" />
             <span className="supporting">
-              {Object.keys(files).length} archivos locales
-            </span>
+              {Object.keys(files).length}{" "}{tr("archivos locales")}{" "}</span>
           </div>
           <span className="supporting">
             <LockKeyhole size={14} />
@@ -1446,40 +1387,37 @@ export default function App() {
         </div>
         <div className="notice info" style={{ marginBottom: 12 }}>
           <ShieldCheck size={18}/>
-          <p>Análisis estático y, si se autoriza, revisión asistida por IA. No se ejecuta el código.</p>
+          <p>{tr("Análisis estático y, si se autoriza, revisión asistida por IA. No se ejecuta el código.")}</p>
         </div>
         <div className="consent-options review-consent-options">
-          <label><input type="checkbox" checked={syntheticConfirmed} onChange={(event) => setSyntheticConfirmed(event.target.checked)}/> Confirmo que solo usaré contenido sintético autorizado</label>
-          <label><input type="checkbox" checked={externalReview} onChange={(event) => setExternalReview(event.target.checked)}/> Solicitar auditores con LLM externo (si está configurado)</label>
+          <label><input type="checkbox" checked={syntheticConfirmed} onChange={(event) => setSyntheticConfirmed(event.target.checked)}/>{" "}{tr("Confirmo que solo usaré contenido sintético autorizado")}</label>
+          <label><input type="checkbox" checked={externalReview} onChange={(event) => setExternalReview(event.target.checked)}/>{" "}{tr("Solicitar auditores con LLM externo (si está configurado)")}</label>
         </div>
         {scan.status === "running" && (
           <div className="panel scan-progress" role="status">
-            <div className="row between"><strong>Analizando código…</strong><Button onClick={cancelScan}>Cancelar</Button></div>
-            <p>Se está analizando el archivo. Si autorizaste la IA externa, el servidor también puede consultar auditores especializados.</p>
+            <div className="row between"><strong>{tr("Analizando código…")}</strong><Button onClick={cancelScan}>{tr("Cancelar")}</Button></div>
+            <p>{tr("Se está analizando el archivo. Si autorizaste la IA externa, el servidor también puede consultar auditores especializados.")}</p>
           </div>
         )}
         {scan.status === "error" && (
           <div className="notice warning" role="alert">
             <TriangleAlert size={20}/>
-            <div><strong>Revisión no completada</strong><p>{scan.errorMessage || "No pudimos obtener un informe de FastAPI."}</p><Button onClick={runScan}>Reintentar</Button></div>
+            <div><strong>{tr("Revisión no completada")}</strong><p>{scan.errorMessage || tr("No pudimos obtener un informe de FastAPI.")}</p><Button onClick={runScan}>{tr("Reintentar")}</Button></div>
           </div>
         )}
         {scan.status === "completed" && (
           <div className="review-result-strip">
             <div className="row">
               <CheckCircle2 size={19} />
-              <strong>Análisis completado</strong>
+              <strong>{tr("Análisis completado")}</strong>
             </div>
             <span>
-              {scan.report?.findings.length ?? 0} hallazgos por revisar · Modo: {scan.report?.mode === "council" ? "Consejo de agentes" : scan.report?.mode === "static_only" ? "Análisis estático" : scan.report?.mode ?? "Desconocido"}
-              · {(scan.duration / 1000).toFixed(1)} s observados
-            </span>
+              {scan.report?.findings.length ?? 0}{" "}{tr("hallazgos por revisar · Modo:")}{" "}{scan.report?.mode === "council" ? tr("Consejo de agentes") : scan.report?.mode === "static_only" ? tr("Análisis estático") : scan.report?.mode ?? "Desconocido"}
+              · {(scan.duration / 1000).toFixed(1)}{" "}{tr("s observados")}{" "}</span>
             <button
               className="inline-link"
               onClick={() => navigate("Reporte técnico")}
-            >
-              Ver reporte
-            </button>
+            >{" "}{tr("Ver reporte")}{" "}</button>
           </div>
         )}
         <div
@@ -1492,7 +1430,7 @@ export default function App() {
         >
           <aside className="panel explorer">
             <div className="panel-heading">
-              <span className="small-heading">EXPLORADOR</span>
+              <span className="small-heading">{tr("EXPLORADOR")}</span>
               <ListFilter size={16} />
             </div>
             <div className="tree-root">
@@ -1520,7 +1458,7 @@ export default function App() {
                 <FileCode2 size={16} />
                 {file.split("/").pop()}
               </span>
-              <Badge>Solo lectura</Badge>
+              <Badge>{tr("Solo lectura")}</Badge>
             </div>
             <div className="code-breadcrumb">
               {file.split("/").map((part, i) => (
@@ -1531,7 +1469,7 @@ export default function App() {
             </div>
             <Suspense
               fallback={
-                <div className="loading">Cargando editor de código…</div>
+                <div className="loading">{tr("Cargando editor de código…")}</div>
               }
             >
               <CodeEditor
@@ -1546,21 +1484,19 @@ export default function App() {
               <span>
                 {file.endsWith(".ts") ? "TypeScript" : "Texto"} · UTF-8
               </span>
-              <span>Contenido local · {company}</span>
+              <span>{tr("Contenido local ·")}{" "}{company}</span>
             </div>
             {scan.status === "completed" && scan.finding && !findingOpen && (
-              <Button onClick={() => setFindingOpen(true)}>
-                Mostrar evidencias
-              </Button>
+              <Button onClick={() => setFindingOpen(true)}>{" "}{tr("Mostrar evidencias")}{" "}</Button>
             )}
           </section>
           {findingOpen && scan.status === "completed" && scan.finding && (
             <aside className="panel finding-inspector">
               <div className="panel-heading">
-                <h2>Evidencias</h2>
+                <h2>{tr("Evidencias")}</h2>
                 <button
                   className="icon-btn"
-                  aria-label="Plegar evidencias"
+                  aria-label={tr("Plegar evidencias")}
                   onClick={() => setFindingOpen(false)}
                 >
                   <PanelRightClose size={18} />
@@ -1573,7 +1509,7 @@ export default function App() {
                     className={reviewTab === t ? "active" : ""}
                     onClick={() => setReviewTab(t)}
                   >
-                    {t}
+                    {tr(t)}
                   </button>
                 ))}
               </div>
@@ -1583,11 +1519,11 @@ export default function App() {
                 <>
                   <div className="notice info">
                     <Activity size={18} />
-                    <p>Estas trazas proceden del estado del backend; no son razonamientos privados de modelos.</p>
+                    <p>{tr("Estas trazas proceden del estado del backend; no son razonamientos privados de modelos.")}</p>
                   </div>
                   <div className="trace">
                     {(scan.report?.agent_reports || []).map((agent) => (
-                      <div key={agent.role}>{agent.status === "failed" ? <TriangleAlert size={17}/> : <Activity size={17}/>}<section><strong>{agentLabel(agent.role)}: {agentLabel(agent.status)}</strong><p>{agent.model || "No se consultó un modelo"}{agent.error_code && <span role="alert"> · Error: {agent.error_code}</span>}</p></section></div>
+                      <div key={agent.role}>{agent.status === "failed" ? <TriangleAlert size={17}/> : <Activity size={17}/>}<section><strong>{tr(agentLabel(agent.role))}: {tr(agentLabel(agent.status))}</strong><p>{agent.model || tr("No se consultó un modelo")}{agent.error_code && <span role="alert">{" "}{tr("· Error:")}{" "}{agent.error_code}</span>}</p></section></div>
                     ))}
                   </div>
                 </>
@@ -1595,17 +1531,13 @@ export default function App() {
               <Button
                 variant="primary"
                 onClick={() => navigate("Reporte técnico")}
-              >
-                Abrir reporte técnico
-              </Button>
+              >{" "}{tr("Abrir reporte técnico")}{" "}</Button>
             </aside>
           )}
         </div>
         <div className="notice">
           <ShieldCheck size={18} />
-          <p>
-            Hallazgos orientativos. Requieren validación humana; no se ejecutó el código.
-          </p>
+          <p>{" "}{tr("Hallazgos orientativos. Requieren validación humana; no se ejecutó el código.")}{" "}</p>
         </div>
       </>
     );
@@ -1630,14 +1562,10 @@ export default function App() {
                 setUploadState("");
               }}
             >
-              <Plus size={17} />
-              Subir documento
-            </Button>
+              <Plus size={17} />{" "}{tr("Subir documento")}{" "}</Button>
           ) : (
             <Badge>
-              <LockKeyhole size={14} />
-              Biblioteca del espacio
-            </Badge>
+              <LockKeyhole size={14} />{" "}{tr("Biblioteca del espacio")}{" "}</Badge>
           ),
         )}
         <div className="stat-grid three">
@@ -1647,7 +1575,7 @@ export default function App() {
             </span>
             <div>
               <strong>{published.length}</strong>
-              <p>Documentos publicados</p>
+              <p>{tr("Documentos publicados")}</p>
             </div>
           </div>
           <div className="stat-card">
@@ -1656,7 +1584,7 @@ export default function App() {
             </span>
             <div>
               <strong>{new Set(visibleDocs.map((d) => d.owner)).size}</strong>
-              <p>Responsables de contenido</p>
+              <p>{tr("Responsables de contenido")}</p>
             </div>
           </div>
           <div className="stat-card">
@@ -1667,10 +1595,10 @@ export default function App() {
               <strong>
                 {canManage
                   ? docs.filter((d) => d.status === "Borrador").length
-                  : "Solo vigentes"}
+                  : tr("Solo vigentes")}
               </strong>
               <p>
-                {canManage ? "Borradores por revisar" : "Documentos disponibles"}
+                {canManage ? tr("Borradores por revisar") : tr("Documentos disponibles")}
               </p>
             </div>
           </div>
@@ -1688,20 +1616,20 @@ export default function App() {
                   onClick={() => setDocFilter(t)}
                 >
                   {t === "Publicado"
-                    ? "Publicados"
+                    ? tr("Publicados")
                     : t === "Borrador"
-                      ? "Borradores"
+                      ? tr("Borradores")
                       : t === "Archivado"
-                        ? "Archivados"
-                        : t}
+                        ? tr("Archivados")
+                        : tr(t)}
                 </button>
               ))}
             </div>
             <div className="input-with-icon">
               <Search size={17} />
               <input
-                aria-label="Buscar documentos"
-                placeholder="Buscar documento…"
+                aria-label={tr("Buscar documentos")}
+                placeholder={tr("Buscar documento…")}
                 value={docQuery}
                 onChange={(e) => setDocQuery(e.target.value)}
               />
@@ -1712,13 +1640,13 @@ export default function App() {
               <table>
                 <thead>
                   <tr>
-                    <th>Documento</th>
-                    <th>Estado</th>
-                    <th>Ámbito y clasificación</th>
-                    <th>Responsable</th>
-                    <th>Última revisión</th>
+                    <th>{tr("Documento")}</th>
+                    <th>{tr("Estado")}</th>
+                    <th>{tr("Ámbito y clasificación")}</th>
+                    <th>{tr("Responsable")}</th>
+                    <th>{tr("Última revisión")}</th>
                     <th>
-                      <span className="sr-only">Acciones</span>
+                      <span className="sr-only">{tr("Acciones")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -1734,7 +1662,7 @@ export default function App() {
                             <FileText size={21} />
                           </span>
                           <span>
-                            <strong>{d.title}</strong>
+                            <strong>{tr(d.title)}</strong>
                             <small>
                               {company} · v{d.version}
                             </small>
@@ -1751,12 +1679,12 @@ export default function App() {
                                 : "neutral"
                           }
                         >
-                          {d.status}
+                          {tr(d.status)}
                         </Badge>
                       </td>
                       <td>
-                        <strong className="cell-normal">{d.scope}</strong>
-                        <small>{d.classification}</small>
+                        <strong className="cell-normal">{tr(d.scope)}</strong>
+                        <small>{tr(d.classification)}</small>
                       </td>
                       <td>{d.owner}</td>
                       <td>{d.date}</td>
@@ -1777,36 +1705,28 @@ export default function App() {
           ) : (
             <Empty
               icon={Search}
-              title="No encontramos documentos"
+              title={tr("No encontramos documentos")}
               action={
                 <Button
                   onClick={() => {
                     setDocQuery("");
                     setDocFilter("Todos");
                   }}
-                >
-                  Limpiar filtros
-                </Button>
+                >{" "}{tr("Limpiar filtros")}{" "}</Button>
               }
-            >
-              Prueba otro término o consulta con el responsable del contenido.
-            </Empty>
+            >{" "}{tr("Prueba otro término o consulta con el responsable del contenido.")}{" "}</Empty>
           )}
           <div className="table-footer">
             <span>
-              {list.length} documentos · {company}
+              {list.length}{" "}{tr("documentos ·")}{" "}{company}
             </span>
             <span>
-              <LockKeyhole size={13} />
-              Biblioteca del espacio
-            </span>
+              <LockKeyhole size={13} />{" "}{tr("Biblioteca del espacio")}{" "}</span>
           </div>
         </section>
         <div className="notice info">
           <Lightbulb size={18} />
-          <p>
-            Esta biblioteca se administra en el navegador. Publicar aquí no actualiza automáticamente las fuentes consultadas por Learning Core.
-          </p>
+          <p>{" "}{tr("Esta biblioteca se administra en el navegador. Publicar aquí no actualiza automáticamente las fuentes consultadas por Learning Core.")}{" "}</p>
         </div>
       </>
     );
@@ -1822,34 +1742,26 @@ export default function App() {
               disabled={scan.status !== "completed"}
               onClick={exportReport}
             >
-              <Download size={16} />
-              Exportar JSON
-            </Button>
+              <Download size={16} />{" "}{tr("Exportar JSON")}{" "}</Button>
             <Button
               disabled={scan.status !== "completed"}
               onClick={() => window.print()}
             >
-              <FileText size={16} />
-              Imprimir / PDF
-            </Button>
+              <FileText size={16} />{" "}{tr("Imprimir / PDF")}{" "}</Button>
           </div>,
         )}
         {scan.status !== "completed" ? (
           <section className="panel">
             <Empty
               icon={Code2}
-              title="Todavía no hay una revisión completada"
+              title={tr("Todavía no hay una revisión completada")}
               action={
                 <Button
                   variant="primary"
                   onClick={() => navigate("Revisión de código")}
-                >
-                  Ir a revisión de código
-                </Button>
+                >{" "}{tr("Ir a revisión de código")}{" "}</Button>
               }
-            >
-              Inicia una revisión de código para consultar posibles hallazgos y sus evidencias. No se ejecutará el archivo.
-            </Empty>
+            >{" "}{tr("Inicia una revisión de código para consultar posibles hallazgos y sus evidencias. No se ejecutará el archivo.")}{" "}</Empty>
           </section>
         ) : (
           <>
@@ -1860,7 +1772,7 @@ export default function App() {
                 </span>
                 <div>
                   <strong>{scan.report?.scanned_files ?? 0}</strong>
-                  <p>Archivos analizados</p>
+                  <p>{tr("Archivos analizados")}</p>
                 </div>
               </div>
               <div className="stat-card">
@@ -1869,7 +1781,7 @@ export default function App() {
                 </span>
                 <div>
                   <strong>{scan.report?.findings.length ?? 0}</strong>
-                  <p>Hallazgos por verificar</p>
+                  <p>{tr("Hallazgos por verificar")}</p>
                 </div>
               </div>
               <div className="stat-card">
@@ -1878,7 +1790,7 @@ export default function App() {
                 </span>
                 <div>
                   <strong>{(scan.duration / 1000).toFixed(1)} s</strong>
-                  <p>Duración del análisis</p>
+                  <p>{tr("Duración del análisis")}</p>
                 </div>
               </div>
             </div>
@@ -1886,25 +1798,20 @@ export default function App() {
               <div className="report-layout">
                 <section className="panel">
                   <div className="panel-heading">
-                    <h2>Detalle del hallazgo</h2>
-                    <Badge>HALLAZGO</Badge>
+                    <h2>{tr("Detalle del hallazgo")}</h2>
+                    <Badge>{tr("HALLAZGO")}</Badge>
                   </div>
                   {evidence()}
                 </section>
                 <section className="panel">
                   <div className="panel-heading">
-                    <h2>Revisión humana</h2>
+                    <h2>{tr("Revisión humana")}</h2>
                     <span className="app-icon small pale">
                       <Users size={18} />
                     </span>
                   </div>
-                  <p>
-                    La decisión final pertenece al equipo. Registra el
-                    responsable y el motivo para conservar el contexto.
-                  </p>
-                  <label>
-                    Responsable
-                    <select
+                  <p>{" "}{tr("La decisión final pertenece al equipo. Registra el responsable y el motivo para conservar el contexto.")}{" "}</p>
+                  <label>{" "}{tr("Responsable")}{" "}<select
                       disabled={!canDecide}
                       value={owner}
                       onChange={(e) => setOwner(e.target.value)}
@@ -1916,12 +1823,10 @@ export default function App() {
                   </label>
                   {canDecide ? (
                     <>
-                      <label>
-                        Motivo de la decisión
-                        <textarea
+                      <label>{" "}{tr("Motivo de la decisión")}{" "}<textarea
                           value={reason}
                           onChange={(e) => setReason(e.target.value)}
-                          placeholder="Describe qué verificaste y por qué tomas esta decisión…"
+                          placeholder={tr("Describe qué verificaste y por qué tomas esta decisión…")}
                           rows={4}
                         />
                       </label>
@@ -1933,33 +1838,23 @@ export default function App() {
                             decide("Confirmado por revisión humana")
                           }
                         >
-                          <Check size={16} />
-                          Confirmar
-                        </Button>
+                          <Check size={16} />{" "}{tr("Confirmar")}{" "}</Button>
                         <Button
                           disabled={!reason.trim()}
                           onClick={() => decide("Falso positivo")}
                         >
-                          <XCircle size={16} />
-                          Descartar
-                        </Button>
+                          <XCircle size={16} />{" "}{tr("Descartar")}{" "}</Button>
                       </div>
-                      <p className="supporting top-gap">
-                        Confirmar por revisión humana no equivale a confirmar
-                        por una prueba ejecutada.
-                      </p>
+                      <p className="supporting top-gap">{" "}{tr("Confirmar por revisión humana no equivale a confirmar por una prueba ejecutada.")}{" "}</p>
                     </>
                   ) : (
                     <div className="notice">
                       <LockKeyhole size={17} />
-                      <p>
-                        Solo el líder técnico o administrador puede registrar
-                        una decisión.
-                      </p>
+                      <p>{" "}{tr("Solo el líder técnico o administrador puede registrar una decisión.")}{" "}</p>
                     </div>
                   )}
                   <div className="rule" />
-                  <h3>Historial de decisiones</h3>
+                  <h3>{tr("Historial de decisiones")}</h3>
                   {auditList()}
                 </section>
               </div>
@@ -1967,10 +1862,8 @@ export default function App() {
               <section className="panel">
                 <Empty
                   icon={CheckCircle2}
-                  title="Sin hallazgos detectados por las reglas locales"
-                >
-                  FastAPI no devolvió hallazgos para este fragmento. Esto no certifica que el código esté libre de problemas.
-                </Empty>
+                  title={tr("Sin hallazgos detectados por las reglas locales")}
+                >{" "}{tr("FastAPI no devolvió hallazgos para este fragmento. Esto no certifica que el código esté libre de problemas.")}{" "}</Empty>
               </section>
             )}
           </>
@@ -1987,9 +1880,7 @@ export default function App() {
             company +
             ".",
           <Badge>
-            <ShieldCheck size={14} />
-            Administrador
-          </Badge>,
+            <ShieldCheck size={14} />{" "}{tr("Administrador")}{" "}</Badge>,
         )}
         <div className="tabs admin-tabs">
           {[
@@ -2005,7 +1896,7 @@ export default function App() {
               className={adminTab === t ? "active" : ""}
               onClick={() => setAdminTab(t)}
             >
-              {t}
+              {tr(t)}
             </button>
           ))}
         </div>
@@ -2013,14 +1904,14 @@ export default function App() {
           <div className="admin-layout">
             <section className="panel">
               <div className="panel-heading">
-                <h2>Identidad de la empresa</h2>
+                <h2>{tr("Identidad de la empresa")}</h2>
                 <Building2 size={20} />
               </div>
               <div className="company-preview">
                 <span className="org-logo large">{company[0]}</span>
                 <div>
                   <strong>{company}</strong>
-                  <p>Configuración del espacio de referencia</p>
+                  <p>{tr("Configuración del espacio de referencia")}</p>
                 </div>
               </div>
               <form
@@ -2033,61 +1924,51 @@ export default function App() {
                   }
                 }}
               >
-                <label>
-                  Nombre de la organización
-                  <input
+                <label>{" "}{tr("Nombre de la organización")}{" "}<input
                     required
                     maxLength={60}
                     value={draftCompany}
                     onChange={(e) => setDraftCompany(e.target.value)}
                   />
                 </label>
-                <label>
-                  Equipo principal
-                  <input value="Ingeniería" readOnly />
+                <label>{" "}{tr("Equipo principal")}{" "}<input value="Ingeniería" readOnly />
                 </label>
                 <div className="notice">
                   <LockKeyhole size={17} />
-                  <p>
-                    El nombre se actualiza solo en esta interfaz. No modifica la organización ni los permisos del servidor.
-                  </p>
+                  <p>{" "}{tr("El nombre se actualiza solo en esta interfaz. No modifica la organización ni los permisos del servidor.")}{" "}</p>
                 </div>
-                <Button type="submit" variant="primary">
-                  Guardar cambios
-                </Button>
+                <Button type="submit" variant="primary">{" "}{tr("Guardar cambios")}{" "}</Button>
               </form>
             </section>
             <section className="panel">
               <div className="panel-heading">
-                <h2>Resumen del espacio</h2>
+                <h2>{tr("Resumen del espacio")}</h2>
                 <Layers3 size={20} />
               </div>
               <div className="summary-rows">
                 <div>
-                  <span>Personas</span>
+                  <span>{tr("Personas")}</span>
                   <strong>{users.length}</strong>
                 </div>
                 <div>
-                  <span>Documentos publicados</span>
+                  <span>{tr("Documentos publicados")}</span>
                   <strong>{published.length}</strong>
                 </div>
                 <div>
-                  <span>Ruta de incorporación</span>
+                  <span>{tr("Ruta de incorporación")}</span>
                   <Badge tone={assigned ? "success" : "neutral"}>
-                    {assigned ? "Asignada" : "Sin asignar"}
+                    {assigned ? "Asignada" : tr("Sin asignar")}
                   </Badge>
                 </div>
                 <div>
-                  <span>Almacenamiento en este dispositivo</span>
-                  <strong>Este navegador</strong>
+                  <span>{tr("Almacenamiento en este dispositivo")}</span>
+                  <strong>{tr("Este navegador")}</strong>
                 </div>
               </div>
-              <h3 className="top-gap">Recorrido de bienvenida</h3>
-              <p>Comprueba cómo llega una nueva persona a su primer módulo.</p>
+              <h3 className="top-gap">{tr("Recorrido de bienvenida")}</h3>
+              <p>{tr("Comprueba cómo llega una nueva persona a su primer módulo.")}</p>
               <Button onClick={() => navigate("Invitación")}>
-                <ExternalLink size={16} />
-                Abrir invitación de ejemplo
-              </Button>
+                <ExternalLink size={16} />{" "}{tr("Abrir invitación de ejemplo")}{" "}</Button>
             </section>
           </div>
         )}
@@ -2095,21 +1976,19 @@ export default function App() {
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Personas y permisos</h2>
-                <p>Administra las personas y roles visibles en este navegador.</p>
+                <h2>{tr("Personas y permisos")}</h2>
+                <p>{tr("Administra las personas y roles visibles en este navegador.")}</p>
               </div>
               <Button variant="primary" onClick={() => setModal("invite")}>
-                <Plus size={16} />
-                Registrar persona
-              </Button>
+                <Plus size={16} />{" "}{tr("Registrar persona")}{" "}</Button>
             </div>
             <div className="table-scroll">
               <table>
                 <thead>
                   <tr>
-                    <th>Persona</th>
-                    <th>Rol</th>
-                    <th>Estado</th>
+                    <th>{tr("Persona")}</th>
+                    <th>{tr("Rol")}</th>
+                    <th>{tr("Estado")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2133,7 +2012,7 @@ export default function App() {
                       <td>
                         <select
                           aria-label={"Rol de " + u.name}
-                          value={u.role}
+                          value={tr(u.role)}
                           onChange={(e) => {
                             setUsers((prev) =>
                               prev.map((x) =>
@@ -2146,7 +2025,7 @@ export default function App() {
                           }}
                         >
                           {roles.map((r) => (
-                            <option key={r}>{r}</option>
+                            <option key={r} value={r}>{tr(r)}</option>
                           ))}
                         </select>
                       </td>
@@ -2154,7 +2033,7 @@ export default function App() {
                         <Badge
                           tone={u.status === "Activo" ? "success" : "info"}
                         >
-                          {u.status}
+                          {tr(u.status)}
                         </Badge>
                       </td>
                     </tr>
@@ -2164,9 +2043,7 @@ export default function App() {
             </div>
             <div className="notice">
               <Users size={18} />
-              <p>
-                Las personas y sus roles se registran solo en este navegador. No se envían invitaciones ni se conceden permisos en el servidor.
-              </p>
+              <p>{" "}{tr("Las personas y sus roles se registran solo en este navegador. No se envían invitaciones ni se conceden permisos en el servidor.")}{" "}</p>
             </div>
           </section>
         )}
@@ -2174,18 +2051,18 @@ export default function App() {
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Ruta de incorporación</h2>
-                <p>Ingeniería · 5 módulos · avance local</p>
+                <h2>{tr("Ruta de incorporación")}</h2>
+                <p>{tr("Ingeniería · 5 módulos · avance local")}</p>
               </div>
               <Badge tone={assigned ? "success" : "neutral"}>
-                {assigned ? "Asignada a Ana" : "Sin asignar"}
+                {assigned ? "Asignada a Ana" : tr("Sin asignar")}
               </Badge>
             </div>
             {lessons.map((l, i) => (
-              <div className="route-admin-row" key={l.title}>
+              <div className="route-admin-row" key={tr(l.title)}>
                 <span className="step-number">{i + 1}</span>
                 <div>
-                  <strong>{l.title}</strong>
+                  <strong>{tr(l.title)}</strong>
                   <p>{l.description}</p>
                 </div>
                 <Badge>{l.time}</Badge>
@@ -2199,14 +2076,12 @@ export default function App() {
                   log(
                     assigned ? "Ruta retirada de Ana" : "Ruta asignada a Ana",
                   );
-                  notify(assigned ? "Ruta retirada" : "Ruta asignada");
+                  notify(assigned ? "Ruta retirada" : tr("Ruta asignada"));
                 }}
               >
-                {assigned ? "Retirar asignación" : "Asignar a Ana"}
+                {assigned ? tr("Retirar asignación") : tr("Asignar a Ana")}
               </Button>
-              <Button onClick={() => navigate("Mi aprendizaje")}>
-                Vista del colaborador
-              </Button>
+              <Button onClick={() => navigate("Mi aprendizaje")}>{" "}{tr("Vista del colaborador")}{" "}</Button>
             </div>
           </section>
         )}
@@ -2214,29 +2089,22 @@ export default function App() {
           <div className="admin-layout">
             <section className="panel">
               <div className="panel-heading">
-                <h2>Política de ingeniería</h2>
+                <h2>{tr("Política de ingeniería")}</h2>
                 <Badge>
                   v{docs.find((d) => d.id === "engineering")?.version}
                 </Badge>
               </div>
-              <p>
-                Revisa el contenido y publica una versión con un registro de
-                cambios.
-              </p>
-              <label>
-                Contenido autorizado
-                <textarea
+              <p>{" "}{tr("Revisa el contenido y publica una versión con un registro de cambios.")}{" "}</p>
+              <label>{" "}{tr("Contenido autorizado")}{" "}<textarea
                   rows={8}
                   value={policyDraft}
                   onChange={(e) => setPolicyDraft(e.target.value)}
                 />
               </label>
-              <label>
-                Qué cambió
-                <input
+              <label>{" "}{tr("Qué cambió")}{" "}<input
                   value={changeNote}
                   onChange={(e) => setChangeNote(e.target.value)}
-                  placeholder="Describe el cambio de esta versión"
+                  placeholder={tr("Describe el cambio de esta versión")}
                 />
               </label>
               <div className="row wrap">
@@ -2245,9 +2113,7 @@ export default function App() {
                     log("Borrador de política guardado");
                     notify("Borrador guardado en este navegador");
                   }}
-                >
-                  Guardar borrador
-                </Button>
+                >{" "}{tr("Guardar borrador")}{" "}</Button>
                 <Button
                   variant="primary"
                   disabled={!policyDraft.trim() || !changeNote.trim()}
@@ -2272,84 +2138,80 @@ export default function App() {
                       "Versión publicada en la biblioteca local. Las fuentes del asistente no se actualizan automáticamente.",
                     );
                   }}
-                >
-                  Publicar versión
-                </Button>
+                >{" "}{tr("Publicar versión")}{" "}</Button>
               </div>
             </section>
             <section className="panel">
-              <h2>Reglas del espacio</h2>
+              <h2>{tr("Reglas del espacio")}</h2>
               <div className="summary-rows">
                 <div>
-                  <span>Revisión humana</span>
-                  <Badge tone="success">Obligatoria</Badge>
+                  <span>{tr("Revisión humana")}</span>
+                  <Badge tone="success">{tr("Obligatoria")}</Badge>
                 </div>
                 <div>
-                  <span>Fuentes de Learning Core</span>
-                  <strong>Gestionadas por el servidor</strong>
+                  <span>{tr("Fuentes de Learning Core")}</span>
+                  <strong>{tr("Gestionadas por el servidor")}</strong>
                 </div>
                 <div>
-                  <span>Correcciones automáticas</span>
-                  <strong>Desactivadas</strong>
+                  <span>{tr("Correcciones automáticas")}</span>
+                  <strong>{tr("Desactivadas")}</strong>
                 </div>
                 <div>
-                  <span>Credenciales en documentos</span>
-                  <strong>Rechazadas por regla local</strong>
+                  <span>{tr("Credenciales en documentos")}</span>
+                  <strong>{tr("Rechazadas por regla local")}</strong>
                 </div>
               </div>
               <div className="notice info">
                 <ShieldCheck size={18} />
-                <p>
-                  Estas opciones describen el comportamiento previsto. Los cambios locales de políticas no modifican las reglas del backend.
-                </p>
+                <p>{" "}{tr("Estas opciones describen el comportamiento previsto. Los cambios locales de políticas no modifican las reglas del backend.")}{" "}</p>
               </div>
             </section>
           </div>
         )}
         {adminTab === "Inteligencia empresarial" && (
           <>
-            <div className="notice info"><Sparkles size={19}/><p>Estado de los servicios de IA. Consulta la disponibilidad y configuración informadas por el servidor.</p></div>
+            <div className="notice info"><Sparkles size={19}/><p>{tr("Estado de los servicios de IA. Consulta la disponibilidad y configuración informadas por el servidor.")}</p></div>
             <section className="panel">
-              <div className="panel-heading"><h2>Estado de los servicios de IA</h2><Badge tone={agentStatus ? "success" : "warning"}>{agentStatus ? "Datos recibidos" : "Estado no disponible"}</Badge></div>
-              <details className="details"><summary>Información técnica</summary><p>Consulta: <code>/api/v1/agents/status</code>. Las credenciales se configuran en el servidor.</p>{agentStatus && <p>Ámbito: <code>{agentStatus.company_scope}</code> · Autenticación: <code>{agentStatus.auth_mode}</code></p>}</details>
+              <div className="panel-heading"><h2>{tr("Estado de los servicios de IA")}</h2><Badge tone={agentStatus ? "success" : "warning"}>{agentStatus ? tr("Datos recibidos") : tr("Estado no disponible")}</Badge></div>
+              <details className="details"><summary>{tr("Información técnica")}</summary><p>{tr("Consulta:")}{" "}<code>/api/v1/agents/status</code>{tr(". Las credenciales se configuran en el servidor.")}</p>{agentStatus && <p>{tr("Ámbito:")}{" "}<code>{agentStatus.company_scope}</code>{" "}{tr("· Autenticación:")}{" "}<code>{agentStatus.auth_mode}</code></p>}</details>
               {agentStatusError && <p role="alert">{agentStatusError}</p>}
               {agentStatus ? (
                 <>
                   <div className="summary-rows">
-                    <div><span>Comunicación con el servidor</span><strong>Disponible</strong></div>
-                    <div><span>LLM externo habilitado</span><strong>{agentStatus.external_llm_enabled ? "Sí (requiere consentimiento por solicitud)" : "No"}</strong></div>
-                    <div><span>Escáner estático</span><strong>{agentStatus.static_scanner ? "Disponible" : "No disponible"}</strong></div>
-                    <div><span>RAG semántico</span><strong>{agentStatus.semantic_rag ? "Disponible" : "No implementado"}</strong></div>
+                    <div><span>{tr("Comunicación con el servidor")}</span><strong>{tr("Disponible")}</strong></div>
+                    <div><span>{tr("LLM externo habilitado")}</span><strong>{agentStatus.external_llm_enabled ? tr("Sí (requiere consentimiento por solicitud)") : "No"}</strong></div>
+                    <div><span>{tr("Escáner estático")}</span><strong>{agentStatus.static_scanner ? tr("Disponible") : tr("No disponible")}</strong></div>
+                    <div><span>{tr("RAG semántico")}</span><strong>{agentStatus.semantic_rag ? tr("Disponible") : tr("No implementado")}</strong></div>
                   </div>
                   <div className="agent-grid">
                     {Object.entries(agentStatus.models).map(([roleName, model]) => (
                       <div key={roleName}><span className="app-icon small pale"><Sparkles size={16}/></span>
-                        <strong>{agentLabel(roleName)}</strong><Badge tone={model.configured ? "success" : "neutral"}>{model.configured ? `Configurado: ${model.provider}` : "No configurado"}</Badge>
+                        <strong>{tr(agentLabel(roleName))}</strong><Badge tone={model.configured ? "success" : "neutral"}>{model.configured ? `${tr("Configurado:")} ${model.provider}` : tr("No configurado")}</Badge>
                       </div>
                     ))}
                   </div>
                 </>
-              ) : <p>No fue posible obtener el estado del servidor. Comprueba que el servicio esté iniciado y vuelve a intentarlo.</p>}
+              ) : <p>{tr("No fue posible obtener el estado del servidor. Comprueba que el servicio esté iniciado y vuelve a intentarlo.")}</p>}
               <div className="row wrap top-gap">
                 <Button onClick={() => {
                   setAgentStatusError("");
-                  getAgentsStatus().then(setAgentStatus).catch((err: unknown) => setAgentStatusError(err instanceof Error ? err.message : "No se pudo consultar la API"));
-                }}><RotateCcw size={16}/> Actualizar estado</Button>
-                <Button onClick={() => navigate("Asistente IA")}><MessageSquare size={16}/> Abrir Learning Core</Button>
-                <Button onClick={() => navigate("Revisión de código")}><Code2 size={16}/> Abrir Code Core</Button>
+                  getAgentsStatus().then(setAgentStatus).catch((err: unknown) => setAgentStatusError(err instanceof Error ? err.message : tr("No se pudo consultar la API")));
+                }}><RotateCcw size={16}/>{" "}{tr("Actualizar estado")}</Button>
+                <Button onClick={() => navigate("Asistente IA")}><MessageSquare size={16}/>{" "}{tr("Abrir Learning Core")}</Button>
+                <Button onClick={() => navigate("Revisión de código")}><Code2 size={16}/>{" "}{tr("Abrir Code Core")}</Button>
               </div>
             </section>
-            <div className="notice" style={{ marginTop: 16 }}><LockKeyhole size={18}/><p>Las credenciales se gestionan en el servidor. El contenido creado en otras secciones permanece en este navegador. No envíes código confidencial ni documentos reales al proveedor externo.</p></div>
+            <div className="notice" style={{ marginTop: 16 }}><LockKeyhole size={18}/><p>{tr("Las credenciales se gestionan en el servidor. El contenido creado en otras secciones permanece en este navegador. No envíes código confidencial ni documentos reales al proveedor externo.")}</p></div>
           </>
         )}
         {adminTab === "Actividad" && (
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Actividad de este espacio local</h2>
-                <p>Registro local de publicaciones, módulos y decisiones.</p>
+                <h2>{tr("Actividad de este espacio local")}</h2>
+                <p>{tr("Registro local de publicaciones, módulos y decisiones.")}</p>
               </div>
-              <Badge>{audit.length} eventos</Badge>
+              <Badge>{audit.length}{" "}{tr("eventos")}</Badge>
             </div>
             {auditList()}
           </section>
@@ -2364,24 +2226,21 @@ export default function App() {
           <span className="brand-symbol">
             <Layers3 size={30} />
           </span>
-          <Badge tone="ai">VISTA PREVIA DE INCORPORACIÓN</Badge>
-          <h1>Tu próximo capítulo comienza en {company}.</h1>
-          <p>
-            Lucía Fernández te invita a conocer el equipo y preparar tu primera
-            contribución.
-          </p>
+          <Badge tone="ai">{tr("VISTA PREVIA DE INCORPORACIÓN")}</Badge>
+          <h1>{tr("Tu próximo capítulo comienza en")}{" "}{company}.</h1>
+          <p>{" "}{tr("Lucía Fernández te invita a conocer el equipo y preparar tu primera contribución.")}{" "}</p>
           <div className="invitation-summary">
             <div>
               <GraduationCap size={20} />
-              <span>Incorporación de ingeniería</span>
+              <span>{tr("Incorporación de ingeniería")}</span>
             </div>
             <div>
               <Clock3 size={20} />
-              <span>5 módulos · 43 minutos · A tu ritmo</span>
+              <span>{tr("5 módulos · 43 minutos · A tu ritmo")}</span>
             </div>
             <div>
               <Sparkles size={20} />
-              <span>Un mentor con fuentes de tu empresa</span>
+              <span>{tr("Un mentor con fuentes de tu empresa")}</span>
             </div>
           </div>
           <Button
@@ -2394,18 +2253,14 @@ export default function App() {
               log("Recorrido local de incorporación iniciado");
               navigate("Mi aprendizaje");
             }}
-          >
-            Iniciar recorrido
-          </Button>
-          <p className="supporting">
-            Este recorrido restablece el avance de aprendizaje guardado en este navegador.
-          </p>
+          >{" "}{tr("Iniciar recorrido")}{" "}</Button>
+          <p className="supporting">{" "}{tr("Este recorrido restablece el avance de aprendizaje guardado en este navegador.")}{" "}</p>
         </section>
       </div>
     );
   }
   return (
-    <div className="app-shell">
+    <div className="app-shell" translate="no" lang={language}>
       <a
         className="skip-link"
         href="#main"
@@ -2413,21 +2268,19 @@ export default function App() {
           e.preventDefault();
           mainRef.current?.focus();
         }}
-      >
-        Ir al contenido
-      </a>
+      >{" "}{tr("Ir al contenido")}{" "}</a>
       {mobile && (
         <button
           tabIndex={-1}
           className="sidebar-scrim"
-          aria-label="Cerrar navegación"
+          aria-label={tr("Cerrar navegación")}
           onClick={() => setMobile(false)}
         />
       )}
       <aside
         ref={sidebarRef}
         className={"sidebar " + (mobile ? "open" : "")}
-        aria-label="Barra lateral"
+        aria-label={tr("Barra lateral")}
       >
         <a
           href="#Inicio"
@@ -2449,12 +2302,12 @@ export default function App() {
           <span className="org-logo">{company[0]}</span>
           <span>
             <strong>{company}</strong>
-            <small>Espacio de trabajo</small>
+            <small>{tr("Espacio de trabajo")}</small>
           </span>
           <ChevronDown size={15} />
         </button>
-        <span className="nav-label">PLATAFORMA</span>
-        <nav aria-label="Navegación principal">
+        <span className="nav-label">{tr("PLATAFORMA")}</span>
+        <nav aria-label={tr("Navegación principal")}>
           {routes.filter(allowed).map((r) => {
             const Icon = routeIcons[routes.indexOf(r)];
             return (
@@ -2474,7 +2327,7 @@ export default function App() {
                 }}
               >
                 <Icon size={19} />
-                <span>{r}</span>
+                <span>{tr(r)}</span>
                 {r === "Mi aprendizaje" && (
                   <span className="nav-count">{done}/5</span>
                 )}
@@ -2486,25 +2339,21 @@ export default function App() {
           <span className="mini-spark">
             <Sparkles size={17} />
           </span>
-          <strong>Conocimiento que conecta.</strong>
-          <p>Aprende, consulta y construye con el contexto de tu equipo.</p>
+          <strong>{tr("Conocimiento que conecta.")}</strong>
+          <p>{tr("Aprende, consulta y construye con el contexto de tu equipo.")}</p>
         </div>
         <div className="sidebar-bottom">
           <button onClick={() => setModal("help")}>
-            <CircleHelp size={18} />
-            Ayuda y recursos
-            <ExternalLink size={13} />
+            <CircleHelp size={18} />{" "}{tr("Ayuda y recursos")}{" "}<ExternalLink size={13} />
           </button>
           <div className="demo-label">
-            <span className="status-dot" />
-            Datos de referencia
-          </div>
+            <span className="status-dot" />{" "}{tr("Datos de referencia")}{" "}</div>
         </div>
         <button className="sidebar-profile" onClick={() => setModal("profile")}>
           <span className="avatar">AM</span>
           <span>
             <strong>Ana Martínez</strong>
-            <small>{role}</small>
+            <small>{tr(role)}</small>
           </span>
           <MoreHorizontal size={19} />
         </button>
@@ -2514,7 +2363,7 @@ export default function App() {
           <div className="row">
             <button
               className="icon-btn menu-toggle"
-              aria-label="Abrir navegación"
+              aria-label={tr("Abrir navegación")}
               aria-expanded={mobile}
               onClick={() => setMobile(!mobile)}
             >
@@ -2522,11 +2371,21 @@ export default function App() {
             </button>
             <span className="top-org">{company}</span>
             <ChevronRight size={14} />
-            <strong>{route}</strong>
+            <strong>{tr(route)}</strong>
           </div>
           <div className="row top-actions">
+            <select
+              className="locale-switch"
+              aria-label={language === "es" ? "Idioma de la interfaz" : "Interface language"}
+              title={language === "es" ? "Cambiar idioma" : "Switch language"}
+              value={language}
+              onChange={(event) => setLanguage(event.target.value as Language)}
+            >
+              <option value="es">ES</option>
+              <option value="en">EN</option>
+            </select>
             <button
-              aria-label="Buscar en tu espacio"
+              aria-label={tr("Buscar en tu espacio")}
               className="global-search"
               onClick={() => {
                 setModal("search");
@@ -2534,12 +2393,12 @@ export default function App() {
               }}
             >
               <Search size={16} />
-              <span>Buscar en tu espacio</span>
+              <span>{tr("Buscar en tu espacio")}</span>
               <kbd>Ctrl K</kbd>
             </button>
             <button
               className="icon-btn notification-btn"
-              aria-label="Avisos"
+              aria-label={tr("Avisos")}
               onClick={() => setModal("notifications")}
             >
               <Bell size={19} />
@@ -2548,7 +2407,7 @@ export default function App() {
             <span className="top-divider" />
             <button
               className="avatar"
-              aria-label="Abrir perfil"
+              aria-label={tr("Abrir perfil")}
               onClick={() => setModal("profile")}
             >
               AM
@@ -2560,15 +2419,11 @@ export default function App() {
             <section className="panel">
               <Empty
                 icon={LockKeyhole}
-                title="No tienes permiso para consultar este recurso"
+                title={tr("No tienes permiso para consultar este recurso")}
                 action={
-                  <Button variant="primary" onClick={() => navigate("Inicio")}>
-                    Volver a inicio
-                  </Button>
+                  <Button variant="primary" onClick={() => navigate("Inicio")}>{" "}{tr("Volver a inicio")}{" "}</Button>
                 }
-              >
-                Consulta con el administrador si necesitas acceso.
-              </Empty>
+              >{" "}{tr("Consulta con el administrador si necesitas acceso.")}{" "}</Empty>
             </section>
           ) : route === "Inicio" ? (
             renderHome()
@@ -2589,65 +2444,60 @@ export default function App() {
           )}
           <footer className="page-footer">
             <span>
-              NÓDICA <span>·</span> Asistencia y revisión con inteligencia artificial
-            </span>
+              NÓDICA <span>·</span>{" "}{tr("Asistencia y revisión con inteligencia artificial")}{" "}</span>
             <span>
               <LockKeyhole size={12} />
-              {company} · Datos sintéticos
-            </span>
+              {company}{" "}{tr("· Datos sintéticos")}{" "}</span>
           </footer>
         </main>
       </div>
       {source && (
-        <Modal title="Fuente documental" onClose={() => setSource(null)} wide>
+        <Modal title={tr("Fuente documental")} onClose={() => setSource(null)} wide>
           <div className="source-header">
             <span className="file-icon">
               <FileText size={25} />
             </span>
             <div>
-              <h3>{source.title}</h3>
+              <h3>{tr(source.title)}</h3>
               <p>
                 {company} · v{source.version}
               </p>
             </div>
             <Badge tone={source.status === "Publicado" ? "success" : "warning"}>
-              {source.status}
+              {tr(source.status)}
             </Badge>
           </div>
           <dl className="source-metadata">
             <div>
-              <dt>Ámbito</dt>
-              <dd>{source.scope}</dd>
+              <dt>{tr("Ámbito")}</dt>
+              <dd>{tr(source.scope)}</dd>
             </div>
             <div>
-              <dt>Clasificación</dt>
-              <dd>{source.classification}</dd>
+              <dt>{tr("Clasificación")}</dt>
+              <dd>{tr(source.classification)}</dd>
             </div>
             <div>
-              <dt>Responsable</dt>
+              <dt>{tr("Responsable")}</dt>
               <dd>{source.owner}</dd>
             </div>
             <div>
-              <dt>Última revisión</dt>
+              <dt>{tr("Última revisión")}</dt>
               <dd>{source.date}</dd>
             </div>
           </dl>
           {docs.find((d) => d.id === source.id)?.version !== source.version && (
             <div className="notice warning">
               <History size={18} />
-              <p>
-                Esta cita conserva una versión anterior. La biblioteca tiene una
-                versión más reciente.
-              </p>
+              <p>{" "}{tr("Esta cita conserva una versión anterior. La biblioteca tiene una versión más reciente.")}{" "}</p>
             </div>
           )}
           <div className="source-body">
-            <span className="eyebrow">CONTENIDO DE LA FUENTE</span>
-            <p>{source.body}</p>
+            <span className="eyebrow">{tr("CONTENIDO DE LA FUENTE")}</span>
+            <p>{tr(source.body)}</p>
           </div>
           <div className="source-changes">
-            <h3>Cambios de esta versión</h3>
-            <p>{source.changes}</p>
+            <h3>{tr("Cambios de esta versión")}</h3>
+            <p>{tr(source.changes)}</p>
           </div>
           {canManage && (
             <div className="modal-actions">
@@ -2680,8 +2530,8 @@ export default function App() {
               >
                 <Archive size={16} />
                 {source.status === "Archivado"
-                  ? "Restaurar como borrador"
-                  : "Archivar"}
+                  ? tr("Restaurar como borrador")
+                  : tr("Archivar")}
               </Button>
               {source.status === "Borrador" && (
                 <Button
@@ -2698,12 +2548,10 @@ export default function App() {
                     setSource(null);
                     notify("Documento publicado en esta biblioteca local");
                   }}
-                >
-                  Publicar documento
-                </Button>
+                >{" "}{tr("Publicar documento")}{" "}</Button>
               )}
               {source.status === "Publicado" && (
-                <p className="supporting">La sincronización de esta fuente con Learning Core no está disponible.</p>
+                <p className="supporting">{tr("La sincronización de esta fuente con Learning Core no está disponible.")}</p>
               )}
             </div>
           )}
@@ -2711,7 +2559,7 @@ export default function App() {
       )}
       {modal && (
         <Modal
-          title={
+          title={tr(
             (
               {
                 search: "Buscar en tu espacio",
@@ -2726,7 +2574,7 @@ export default function App() {
                 clearChat: "Eliminar historial",
               } as Record<string, string>
             )[modal] || "NÓDICA"
-          }
+          )}
           onClose={() => setModal(null)}
           wide={modal === "upload"}
         >
@@ -2736,7 +2584,7 @@ export default function App() {
                 <Search size={19} />
                 <input
                   autoFocus
-                  placeholder="Busca una pantalla o documento…"
+                  placeholder={tr("Busca una pantalla o documento…")}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   aria-label="Buscar"
@@ -2747,7 +2595,7 @@ export default function App() {
                   .filter(
                     (r) =>
                       allowed(r) &&
-                      r.toLowerCase().includes(query.toLowerCase()),
+                      (r.toLowerCase().includes(query.toLowerCase()) || tr(r).toLowerCase().includes(query.toLowerCase())),
                   )
                   .map((r) => (
                     <button key={r} onClick={() => navigate(r)}>
@@ -2769,20 +2617,18 @@ export default function App() {
                       }}
                     >
                       <FileText size={17} />
-                      {d.title}
+                      {tr(d.title)}
                       <Badge>v{d.version}</Badge>
                     </button>
                   ))}
                 {![...routes, "Reporte técnico"].some(
                   (r) =>
-                    allowed(r) && r.toLowerCase().includes(query.toLowerCase()),
+                    allowed(r) && (r.toLowerCase().includes(query.toLowerCase()) || tr(r).toLowerCase().includes(query.toLowerCase())),
                 ) &&
                   !visibleDocs.some((d) =>
                     d.title.toLowerCase().includes(query.toLowerCase()),
                   ) && (
-                    <Empty icon={Search} title="Sin resultados">
-                      Prueba con otra palabra.
-                    </Empty>
+                    <Empty icon={Search} title={tr("Sin resultados")}>{" "}{tr("Prueba con otra palabra.")}{" "}</Empty>
                   )}
               </div>
             </>
@@ -2794,9 +2640,7 @@ export default function App() {
                 <h3>Ana Martínez</h3>
                 <p>ana@horizonte.example · {company}</p>
               </div>
-              <label>
-                Explorar como
-                <select
+              <label>{" "}{tr("Explorar como")}{" "}<select
                   value={role}
                   onChange={(e) => {
                     setRole(e.target.value as Role);
@@ -2806,16 +2650,13 @@ export default function App() {
                   }}
                 >
                   {roles.map((r) => (
-                    <option key={r}>{r}</option>
+                    <option key={r} value={r}>{tr(r)}</option>
                   ))}
                 </select>
               </label>
               <div className="notice">
                 <Users size={18} />
-                <p>
-                  El selector permite comprobar los recorridos por rol. No
-                  representa autenticación real.
-                </p>
+                <p>{" "}{tr("El selector permite comprobar los recorridos por rol. No representa autenticación real.")}{" "}</p>
               </div>
             </>
           )}
@@ -2825,15 +2666,13 @@ export default function App() {
                 <span className="org-logo large">{company[0]}</span>
                 <div>
                   <h3>{company}</h3>
-                  <p>Espacio de referencia · configuración local</p>
+                  <p>{tr("Espacio de referencia · configuración local")}</p>
                 </div>
                 <Check size={20} />
               </div>
               <div className="notice">
                 <LockKeyhole size={18} />
-                <p>
-                  Esta versión muestra un único espacio de referencia. Cambiar de organización o asignar permisos empresariales no está habilitado desde esta pantalla.
-                </p>
+                <p>{" "}{tr("Esta versión muestra un único espacio de referencia. Cambiar de organización o asignar permisos empresariales no está habilitado desde esta pantalla.")}{" "}</p>
               </div>
               {canManage && (
                 <Button
@@ -2841,9 +2680,7 @@ export default function App() {
                     setAdminTab("General");
                     navigate("Administración");
                   }}
-                >
-                  Configurar espacio
-                </Button>
+                >{" "}{tr("Configurar espacio")}{" "}</Button>
               )}
             </>
           )}
@@ -2852,13 +2689,11 @@ export default function App() {
               <span className="app-icon pale">
                 <CircleHelp size={24} />
               </span>
-              <h3 className="top-gap">Consulta con tu responsable</h3>
-              <p>Lucía Fernández · Líder técnico de Ingeniería</p>
+              <h3 className="top-gap">{tr("Consulta con tu responsable")}</h3>
+              <p>{tr("Lucía Fernández · Líder técnico de Ingeniería")}</p>
               <div className="notice info">
                 <MessageSquare size={19} />
-                <p>
-                  Para dudas sobre tu ruta, accesos o políticas, consulta al responsable por los canales de tu organización. Esta pantalla no envía mensajes.
-                </p>
+                <p>{" "}{tr("Para dudas sobre tu ruta, accesos o políticas, consulta al responsable por los canales de tu organización. Esta pantalla no envía mensajes.")}{" "}</p>
               </div>
               <Button
                 onClick={() => {
@@ -2866,17 +2701,12 @@ export default function App() {
                   navigate("Documentos");
                 }}
               >
-                <BookOpen size={16} />
-                Consultar biblioteca
-              </Button>
+                <BookOpen size={16} />{" "}{tr("Consultar biblioteca")}{" "}</Button>
             </>
           )}
           {modal === "about" && (
             <>
-              <p>
-                NÓDICA conecta aprendizaje, conocimiento y revisión de código en
-                un único espacio.
-              </p>
+              <p>{" "}{tr("NÓDICA conecta aprendizaje, conocimiento y revisión de código en un único espacio.")}{" "}</p>
               <div className="trace">
                 {[
                   [
@@ -2895,23 +2725,19 @@ export default function App() {
                   <div key={t}>
                     <ShieldCheck size={20} />
                     <section>
-                      <h3>{t}</h3>
-                      <p>{d}</p>
+                      <h3>{tr(t)}</h3>
+                      <p>{tr(d)}</p>
                     </section>
                   </div>
                 ))}
               </div>
-              <Badge>Fuentes y organización de referencia</Badge>
+              <Badge>{tr("Fuentes y organización de referencia")}</Badge>
             </>
           )}
           {modal === "memory" && (
             <>
-              <p>
-                Guarda aquí cómo prefieres recibir la información. Esta preferencia permanece en este navegador; no es memoria persistente de la IA.
-              </p>
-              <label>
-                Tu preferencia
-                <textarea
+              <p>{" "}{tr("Guarda aquí cómo prefieres recibir la información. Esta preferencia permanece en este navegador; no es memoria persistente de la IA.")}{" "}</p>
+              <label>{" "}{tr("Tu preferencia")}{" "}<textarea
                   maxLength={200}
                   value={draftPreference}
                   onChange={(e) => setDraftPreference(e.target.value)}
@@ -2920,10 +2746,7 @@ export default function App() {
               </label>
               <div className="notice">
                 <LockKeyhole size={18} />
-                <p>
-                  No se envía a un modelo. Puedes eliminarla en cualquier
-                  momento.
-                </p>
+                <p>{" "}{tr("No se envía a un modelo. Puedes eliminarla en cualquier momento.")}{" "}</p>
               </div>
               <div className="row">
                 <Button
@@ -2933,9 +2756,7 @@ export default function App() {
                     setModal(null);
                     notify("Preferencia guardada localmente");
                   }}
-                >
-                  Guardar preferencia
-                </Button>
+                >{" "}{tr("Guardar preferencia")}{" "}</Button>
                 <Button
                   disabled={!preference}
                   onClick={() => {
@@ -2943,9 +2764,7 @@ export default function App() {
                     setDraftPreference("");
                     notify("Preferencia eliminada");
                   }}
-                >
-                  Eliminar
-                </Button>
+                >{" "}{tr("Eliminar")}{" "}</Button>
               </div>
             </>
           )}
@@ -2956,8 +2775,8 @@ export default function App() {
                   <FileText size={22} />
                 </span>
                 <div>
-                  <strong>Biblioteca y aprendizaje</strong>
-                  <p>Consulta el documento disponible en la biblioteca de este espacio.</p>
+                  <strong>{tr("Biblioteca y aprendizaje")}</strong>
+                  <p>{tr("Consulta el documento disponible en la biblioteca de este espacio.")}</p>
                 </div>
               </div>
               {published.find((d) => d.id === "engineering") && (
@@ -2966,9 +2785,7 @@ export default function App() {
                     setModal(null);
                     openSource(published.find((d) => d.id === "engineering")!);
                   }}
-                >
-                  Ver guía de ingeniería
-                </Button>
+                >{" "}{tr("Ver guía de ingeniería")}{" "}</Button>
               )}
               <div className="notice">
                 <GraduationCap size={19} />
@@ -3003,9 +2820,7 @@ export default function App() {
                 notify("Persona registrada en este navegador. No se envió ningún correo.");
               }}
             >
-              <label>
-                Correo de la persona
-                <input
+              <label>{" "}{tr("Correo de la persona")}{" "}<input
                   type="email"
                   required
                   value={inviteEmail}
@@ -3013,33 +2828,24 @@ export default function App() {
                   placeholder="nombre@empresa.com"
                 />
               </label>
-              <label>
-                Rol
-                <select
+              <label>{" "}{tr("Rol")}{" "}<select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as Role)}
                 >
                   {roles.map((r) => (
-                    <option key={r}>{r}</option>
+                    <option key={r} value={r}>{tr(r)}</option>
                   ))}
                 </select>
               </label>
-              <p className="supporting">
-                Espacio: {company}. Este registro es local y no enviará correos ni habilitará acceso.
-              </p>
+              <p className="supporting">{" "}{tr("Espacio:")}{" "}{company}{tr(". Este registro es local y no enviará correos ni habilitará acceso.")}{" "}</p>
               <div className="modal-actions">
-                <Button type="submit" variant="primary">
-                  Guardar persona localmente
-                </Button>
+                <Button type="submit" variant="primary">{" "}{tr("Guardar persona localmente")}{" "}</Button>
               </div>
             </form>
           )}
           {modal === "upload" && (
             <>
-              <p>
-                Añade un archivo de texto y revisa sus metadatos antes de
-                publicarlo. No se enviará a un servidor.
-              </p>
+              <p>{" "}{tr("Añade un archivo de texto y revisa sus metadatos antes de publicarlo. No se enviará a un servidor.")}{" "}</p>
               <label
                 className="dropzone"
                 onDragOver={(e) => {
@@ -3056,8 +2862,8 @@ export default function App() {
                 }}
               >
                 <Upload size={27} />
-                <strong>Arrastra tu documento o selecciónalo</strong>
-                <span>TXT o Markdown · Máximo 2 MB</span>
+                <strong>{tr("Arrastra tu documento o selecciónalo")}</strong>
+                <span>{tr("TXT o Markdown · Máximo 2 MB")}</span>
                 <input
                   type="file"
                   accept=".txt,.md"
@@ -3093,9 +2899,7 @@ export default function App() {
                   }}
                 >
                   <div className="form-grid">
-                    <label>
-                      Título
-                      <input
+                    <label>{" "}{tr("Título")}{" "}<input
                         required
                         value={docDraft.title}
                         onChange={(e) =>
@@ -3103,9 +2907,7 @@ export default function App() {
                         }
                       />
                     </label>
-                    <label>
-                      Responsable
-                      <input
+                    <label>{" "}{tr("Responsable")}{" "}<input
                         required
                         value={docDraft.owner}
                         onChange={(e) =>
@@ -3113,9 +2915,7 @@ export default function App() {
                         }
                       />
                     </label>
-                    <label>
-                      Clasificación
-                      <select
+                    <label>{" "}{tr("Clasificación")}{" "}<select
                         value={docDraft.classification}
                         onChange={(e) =>
                           setDocDraft({
@@ -3124,27 +2924,23 @@ export default function App() {
                           })
                         }
                       >
-                        <option>Interno</option>
-                        <option>Confidencial</option>
+                        <option>{tr("Interno")}</option>
+                        <option>{tr("Confidencial")}</option>
                       </select>
                     </label>
-                    <label>
-                      Ámbito
-                      <select
+                    <label>{" "}{tr("Ámbito")}{" "}<select
                         value={docDraft.scope}
                         onChange={(e) =>
                           setDocDraft({ ...docDraft, scope: e.target.value })
                         }
                       >
-                        <option>Ingeniería</option>
-                        <option>Toda la empresa</option>
+                        <option>{tr("Ingeniería")}</option>
+                        <option>{tr("Toda la empresa")}</option>
                       </select>
                     </label>
                   </div>
                   <div className="modal-actions">
-                    <Button type="submit" variant="primary">
-                      Guardar borrador
-                    </Button>
+                    <Button type="submit" variant="primary">{" "}{tr("Guardar borrador")}{" "}</Button>
                   </div>
                 </form>
               )}
@@ -3152,14 +2948,9 @@ export default function App() {
           )}
           {modal === "clearChat" && (
             <>
-              <p>
-                Se eliminarán las consultas y sus respuestas guardadas en este
-                navegador.
-              </p>
+              <p>{" "}{tr("Se eliminarán las consultas y sus respuestas guardadas en este navegador.")}{" "}</p>
               <div className="modal-actions">
-                <Button onClick={() => setModal(null)}>
-                  Conservar historial
-                </Button>
+                <Button onClick={() => setModal(null)}>{" "}{tr("Conservar historial")}{" "}</Button>
                 <Button
                   variant="destructive"
                   onClick={() => {
@@ -3168,9 +2959,7 @@ export default function App() {
                     setModal(null);
                     notify("Historial eliminado");
                   }}
-                >
-                  Eliminar historial
-                </Button>
+                >{" "}{tr("Eliminar historial")}{" "}</Button>
               </div>
             </>
           )}
