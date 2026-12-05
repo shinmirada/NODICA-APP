@@ -1,51 +1,32 @@
 # NÓDICA frontend
 
-Interfaz navegable basada en la vista previa y en la especificación UI/UX v1.1. Solo frontend: no incluye autenticación, backend, llamadas a modelos ni envío de correos.
+Interfaz React y Vite para el MVP. Incluye integración con FastAPI y pantallas de evaluación con datos sintéticos.
 
 ## Iniciar
 
-Requiere Node.js 20.19 o superior.
+Con Node.js 20.19 o superior, desde apps/web:
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
-Abre la dirección local que imprime Vite. Para generar la distribución:
+Para compilar: `npm run build`. Para revisar la distribución: `npm run preview`.
 
-```powershell
-npm run build
-npm run preview
-```
+## Integraciones reales
 
-## Recorridos disponibles
+- Learning Core: POST /api/v1/training/ask, historial de sesión, citas, errores y cancelación. La IA externa requiere consentimiento y configuración del servidor.
+- Code Core: POST /api/v1/reviews/council, análisis estático y consejo de agentes cuando corresponde. Conserva hallazgos, evidencias, advertencias y estados reales. No ejecuta código ni pruebas.
+- Estado de servicios: GET /api/v1/agents/status, configuración de modelos, proveedor y capacidades informadas por el servidor. Configurado no significa operativo.
 
-- Inicio contextual con avance del programa y accesos por rol.
-- Capacitación con cinco módulos, prerrequisitos y verificación de respuesta.
-- Asistente con historial, citas que conservan su versión, abstención, cancelación y escenario de fallo.
-- Revisión con Monaco servido localmente, explorador, carga de archivos, fases, evidencia y jueces simulados.
-- Reporte con decisión humana, motivo, responsable, exportación JSON e impresión para guardar como PDF.
-- Biblioteca con búsqueda, filtros, metadatos, carga de TXT/Markdown, borradores, publicación y archivo.
-- Administración con identidad, usuarios, invitaciones locales, asignación de ruta, políticas, proveedores y actividad.
-- Invitación de bienvenida que lleva directamente al primer módulo.
+Vite redirige /api a http://127.0.0.1:8000 y, si está configurado, adjunta NODICA_DEMO_TOKEN desde el servidor de desarrollo. No incluir credenciales en el código ni en la entrega. Sin backend se puede revisar la interfaz, pero las consultas muestran sus errores reales.
 
-## Cómo explorar los estados
+## Estado local y límites
 
-El perfil permite cambiar entre Administrador, Colaborador, Desarrollador y Líder técnico. Las restricciones se aplican a la navegación y a las acciones del frontend; no son una barrera de seguridad.
+El perfil, organización visual, aprendizaje, biblioteca, invitaciones, decisiones y actividad se guardan en localStorage con prefijo nodica. Las preferencias de respuesta son locales y no se envían al modelo. La biblioteca no se sincroniza con las fuentes del asistente; su reindexación no está disponible. Las invitaciones no envían correos. El selector de roles cambia la vista y no autentica. No se ofrece auditoría corporativa, aislamiento empresarial ni RAG semántico terminado.
 
-En Administración → Inteligencia empresarial puedes simular tiempo de espera, mantenimiento o cuota agotada. En Administración → Rutas puedes retirar la asignación para ver el estado vacío. En Documentos puedes archivar fuentes o subir archivos de texto locales.
+Monaco, carga de archivos, exportación JSON, impresión a PDF, Markdown seguro y citas conservan sus flujos. Los hallazgos requieren validación humana. Utilizar únicamente datos sintéticos autorizados al solicitar IA externa.
 
-El análisis local solo detecta el patrón del ejemplo `return total / values.length`. No ejecuta pruebas, no revisa repositorios completos ni comprueba seguridad. Las trazas de agentes son sintéticas. Los tiempos del reporte miden la duración de la simulación en el navegador.
+## Revisión visual
 
-## Datos
-
-Los datos de la demo se guardan en localStorage bajo el prefijo `nodica.`. Los archivos cargados permanecen en este navegador. No hay servicios externos, claves ni integración con proveedores. El borrado de datos del sitio en el navegador restablece la demostración.
-
-## Organización
-
-- `src/App.tsx`: pantallas y flujos de la demostración.
-- `src/data.ts`: datos sintéticos y contenidos de aprendizaje.
-- `src/Editor.tsx`: Monaco y sus workers locales.
-- `src/styles.css`: sistema visual, componentes y composición responsive.
-
-La vista previa original en Descargas se conserva intacta. Esta implementación constituye la nueva versión editable del frontend.
+Recorrer Inicio, Mi aprendizaje, Asistente IA, Revisión de código, Reporte técnico, Documentos y todas las pestañas de Administración. Revisar perfil, búsqueda, ayuda, casillas, cuadros de diálogo, teclado y ventanas pequeñas. La integración completa requiere el backend configurado.

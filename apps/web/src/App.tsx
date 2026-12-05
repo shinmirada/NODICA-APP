@@ -172,6 +172,9 @@ function Button({
     </button>
   );
 }
+function agentLabel(value: string) {
+  return ({ PRIMARY: "Principal", SECURITY: "Seguridad", QUALITY: "Calidad", completed: "Completado", failed: "Falló", skipped: "Omitido", running: "En curso", pending: "Pendiente" } as Record<string, string>)[value] || value;
+}
 function Empty({
   icon: Icon = FileText,
   title,
@@ -535,7 +538,7 @@ export default function App() {
     setDecisionReason(reason.trim());
     log(value + " · " + reason.trim());
     setReason("");
-    notify("Decisión registrada en la demostración");
+    notify("Decisión guardada en este dispositivo");
   }
   function exportReport() {
     if (scan.status !== "completed" || !scan.report) return;
@@ -706,8 +709,8 @@ export default function App() {
               <div key={agent.role}>
                 <ShieldCheck size={18}/>
                 <section>
-                  <strong>{agent.role}: {agent.status}</strong>
-                  <p>{agent.model || agent.error_code || "Sin invocación de modelo externo"}</p>
+                  <strong>{agentLabel(agent.role)}: {agentLabel(agent.status)}</strong>
+                  <p>{agent.model || "Sin invocación de modelo externo"}{agent.error_code && <span role="alert"> · Error: {agent.error_code}</span>}</p>
                   {agent.claims.map((c, i) => <p key={i}>{c.claim} — {c.recommendation}</p>)}
                 </section>
               </div>
@@ -727,7 +730,7 @@ export default function App() {
           "Tu siguiente paso, el conocimiento de tu equipo y todo lo que necesitas para avanzar.",
           <div className="date-label">
             <span className="status-dot" />
-            {company} · espacio de demostración
+            Espacio de trabajo · {company}
           </div>,
         )}
         <div className="home-hero-grid">
@@ -804,7 +807,7 @@ export default function App() {
               Abrir el asistente <Sparkles size={16} />
             </Button>
             <span className="supporting">
-              <LockKeyhole size={13} /> Solo documentos de tu organización
+              <LockKeyhole size={13} /> Fuentes autorizadas del entorno
             </span>
           </section>
         </div>
@@ -1129,7 +1132,7 @@ export default function App() {
       <>
         {titleBlock(
           "Una buena pregunta abre caminos.",
-          "Tu mentor consulta fuentes ficticias verificables del backend de demostración.",
+          "Consulta procedimientos y orientaciones respaldados por fuentes de referencia.",
           <Badge tone="ai">
             <Sparkles size={14} /> Asistente empresarial
           </Badge>,
@@ -1170,7 +1173,7 @@ export default function App() {
               <div className="notice">
                 <LockKeyhole size={17} />
                 <p>
-                  Laboratorio local con fuentes ficticias. No utilizar datos reales.
+                  Fuentes sintéticas de referencia. No compartas datos reales.
                 </p>
               </div>
               <button
@@ -1181,7 +1184,7 @@ export default function App() {
                 }}
               >
                 <Settings2 size={15} />
-                Preferencias y memoria
+                Preferencias de respuesta
               </button>
               {messages.length > 0 && (
                 <button
@@ -1201,10 +1204,10 @@ export default function App() {
                 </span>
                 <div>
                   <strong>Mentor NÓDICA</strong>
-                  <p>Fuentes sintéticas del backend local</p>
+                  <p>Fuentes de referencia · Learning Core</p>
                 </div>
               </div>
-              <Badge tone="ai">{externalTraining && syntheticConfirmed ? "API local · LLM solicitado" : "API local · sin LLM solicitado"}</Badge>
+              <Badge tone="ai">{externalTraining && syntheticConfirmed ? "Consulta con IA externa solicitada" : "Consulta basada en fuentes"}</Badge>
             </div>
             <div className="chat-messages">
               {!activeMessages.length && !busy ? (
@@ -1237,7 +1240,7 @@ export default function App() {
                     ))}
                   </div>
                   <p className="chat-disclaimer">
-                    Learning Core consulta FastAPI. Las fuentes de este laboratorio son ficticias; la IA externa requiere autorización explícita y configuración del servidor.
+                    Los documentos de referencia son sintéticos. La IA externa requiere tu consentimiento y la configuración del servidor.
                   </p>
                 </div>
               ) : (
@@ -1255,7 +1258,7 @@ export default function App() {
                         <div className="row">
                           <strong>NÓDICA</strong>
                           <Badge tone={m.error ? "warning" : "neutral"}>
-                            {m.error ? "Error de conexión" : m.mode === "llm" ? "Respuesta con LLM" : m.mode === "blocked_local" ? "Bloqueada por seguridad" : m.mode ? "Respuesta del backend local" : "Historial simulado"}
+                            {m.error ? "Error de conexión" : m.mode === "llm" ? "Respuesta con LLM" : m.mode === "blocked_local" ? "Bloqueada por seguridad" : m.mode ? "Respuesta basada en fuentes" : "Consulta anterior de ejemplo"}
                           </Badge>
                         </div>
                         <div className="ai-markdown">
@@ -1269,10 +1272,10 @@ export default function App() {
                         </div>
                         {m.citations && m.citations.length > 0 && (
                           <div className="citation-wrap">
-                            <span className="small-heading">FUENTES DEVUELTAS POR LA API</span>
+                            <span className="small-heading">Fuentes consultadas</span>
                             {m.citations.map((citation) => (
                               <div key={citation.id} className="muted">
-                                <FileText size={14} /> {citation.title} · v{citation.version} (demo)
+                                <FileText size={14} /> {citation.title} · v{citation.version}
                               </div>
                             ))}
                           </div>
@@ -1309,7 +1312,7 @@ export default function App() {
                   <Sparkles size={20} />
                   <div>
                     <strong>Consultando fuentes autorizadas</strong>
-                    <p>Esperando respuesta del Learning Core local…</p>
+                    <p>Preparando respuesta y consultando fuentes…</p>
                   </div>
                 </div>
               )}
@@ -1347,7 +1350,7 @@ export default function App() {
               <div className="compose-bottom">
                 <span>
                   <LockKeyhole size={13} />
-                  Modo demo · Fuentes sintéticas
+                  Entorno de evaluación · Fuentes de referencia
                 </span>
                 {busy ? (
                   <Button onClick={cancelAsk}>Cancelar</Button>
@@ -1408,8 +1411,8 @@ export default function App() {
             <span className="repo-icon">
               <Folder size={18} />
             </span>
-            <strong>horizonte / metrics</strong>
-            <Badge>Repositorio sintético</Badge>
+            <strong>metrics</strong>
+            <Badge>Proyecto de ejemplo</Badge>
             <span className="divider" />
             <span className="supporting">
               {Object.keys(files).length} archivos locales
@@ -1422,7 +1425,7 @@ export default function App() {
         </div>
         <div className="notice info" style={{ marginBottom: 12 }}>
           <ShieldCheck size={18}/>
-          <p>Revisión real por FastAPI: el análisis local ejecuta reglas estáticas sin correr tu código. Para usar modelos externos, confirma que el contenido sea totalmente ficticio y activa la opción de abajo.</p>
+          <p>Análisis estático y, si se autoriza, revisión asistida por IA. No se ejecuta el código.</p>
         </div>
         <div className="consent-options review-consent-options">
           <label><input type="checkbox" checked={syntheticConfirmed} onChange={(event) => setSyntheticConfirmed(event.target.checked)}/> Confirmo que solo usaré contenido sintético autorizado</label>
@@ -1430,7 +1433,7 @@ export default function App() {
         </div>
         {scan.status === "running" && (
           <div className="panel scan-progress" role="status">
-            <div className="row between"><strong>Analizando código mediante FastAPI…</strong><Button onClick={cancelScan}>Cancelar</Button></div>
+            <div className="row between"><strong>Analizando código…</strong><Button onClick={cancelScan}>Cancelar</Button></div>
             <p>Petición en curso. El servidor puede aplicar reglas locales o, si hubo consentimiento y configuración, consultar auditores LLM.</p>
           </div>
         )}
@@ -1444,10 +1447,10 @@ export default function App() {
           <div className="review-result-strip">
             <div className="row">
               <CheckCircle2 size={19} />
-              <strong>Revisión de FastAPI completada</strong>
+              <strong>Análisis completado</strong>
             </div>
             <span>
-              {scan.report?.findings.length ?? 0} posibles hallazgos · Modo: {scan.report?.mode ?? "desconocido"}
+              {scan.report?.findings.length ?? 0} posibles hallazgos · Modo: {scan.report?.mode === "council" ? "Consejo de agentes" : scan.report?.mode === "static_only" ? "Análisis estático" : scan.report?.mode ?? "Desconocido"}
               · {(scan.duration / 1000).toFixed(1)} s observados
             </span>
             <button
@@ -1489,13 +1492,6 @@ export default function App() {
                 )}
               </button>
             ))}
-            <div className="omitted">
-              <LockKeyhole size={14} />
-              <span>
-                1 archivo de ejemplo omitido por permisos. Su contenido no se
-                incluye.
-              </span>
-            </div>
           </aside>
           <section className="panel code-panel">
             <div className="editor-tabs">
@@ -1570,7 +1566,7 @@ export default function App() {
                   </div>
                   <div className="trace">
                     {(scan.report?.agent_reports || []).map((agent) => (
-                      <div key={agent.role}><CheckCircle2 size={17}/><section><strong>{agent.role}: {agent.status}</strong><p>{agent.model || agent.error_code || "No se consultó un modelo"}</p></section></div>
+                      <div key={agent.role}>{agent.status === "failed" ? <TriangleAlert size={17}/> : <Activity size={17}/>}<section><strong>{agentLabel(agent.role)}: {agentLabel(agent.status)}</strong><p>{agent.model || "No se consultó un modelo"}{agent.error_code && <span role="alert"> · Error: {agent.error_code}</span>}</p></section></div>
                     ))}
                   </div>
                 </>
@@ -1587,7 +1583,7 @@ export default function App() {
         <div className="notice">
           <ShieldCheck size={18} />
           <p>
-            Las coincidencias provienen del escáner de patrones de FastAPI y pueden ser falsos positivos. No se ejecuta código; siempre requiere revisión humana.
+            Hallazgos orientativos. Requieren validación humana; no se ejecutó el código.
           </p>
         </div>
       </>
@@ -1619,7 +1615,7 @@ export default function App() {
           ) : (
             <Badge>
               <LockKeyhole size={14} />
-              Consulta autorizada
+              Biblioteca del espacio
             </Badge>
           ),
         )}
@@ -1781,15 +1777,14 @@ export default function App() {
             </span>
             <span>
               <LockKeyhole size={13} />
-              Contenido de tu organización
+              Biblioteca del espacio
             </span>
           </div>
         </section>
         <div className="notice info">
           <Lightbulb size={18} />
           <p>
-            La lista de documentos de esta pantalla se guarda en el navegador y NO alimenta todavía Learning Core. Los
-            borradores y archivos archivados quedan fuera de sus respuestas.
+            Los cambios en esta biblioteca se guardan en este dispositivo y aún no se sincronizan con las fuentes del asistente.
           </p>
         </div>
       </>
@@ -1800,7 +1795,7 @@ export default function App() {
       <>
         {titleBlock(
           "Hallazgos y evidencias verificables.",
-          "Reporte de FastAPI · fragmentos de código sintéticos · requiere revisión humana.",
+          "Resultado del análisis y evidencias para revisión técnica.",
           <div className="row wrap">
             <Button
               disabled={scan.status !== "completed"}
@@ -1844,7 +1839,7 @@ export default function App() {
                 </span>
                 <div>
                   <strong>{scan.report?.scanned_files ?? 0}</strong>
-                  <p>Archivos analizados por FastAPI</p>
+                  <p>Archivos analizados</p>
                 </div>
               </div>
               <div className="stat-card">
@@ -1853,7 +1848,7 @@ export default function App() {
                 </span>
                 <div>
                   <strong>{scan.report?.findings.length ?? 0}</strong>
-                  <p>Posibles hallazgos (revisión humana)</p>
+                  <p>Hallazgos por verificar</p>
                 </div>
               </div>
               <div className="stat-card">
@@ -1862,7 +1857,7 @@ export default function App() {
                 </span>
                 <div>
                   <strong>{(scan.duration / 1000).toFixed(1)} s</strong>
-                  <p>Duración observada de la demo</p>
+                  <p>Duración del análisis</p>
                 </div>
               </div>
             </div>
@@ -1871,7 +1866,7 @@ export default function App() {
                 <section className="panel">
                   <div className="panel-heading">
                     <h2>Detalle del hallazgo</h2>
-                    <Badge>CALIDAD</Badge>
+                    <Badge>HALLAZGO</Badge>
                   </div>
                   {evidence()}
                 </section>
@@ -2004,7 +1999,7 @@ export default function App() {
                 <span className="org-logo large">{company[0]}</span>
                 <div>
                   <strong>{company}</strong>
-                  <p>Espacio de trabajo · Plan de demostración</p>
+                  <p>Configuración del espacio de referencia</p>
                 </div>
               </div>
               <form
@@ -2033,8 +2028,7 @@ export default function App() {
                 <div className="notice">
                   <LockKeyhole size={17} />
                   <p>
-                    La identidad visual es compartida; el conocimiento pertenece
-                    a cada organización.
+                    Estos cambios se guardan en este navegador y actualizan la presentación del espacio de referencia.
                   </p>
                 </div>
                 <Button type="submit" variant="primary">
@@ -2063,7 +2057,7 @@ export default function App() {
                   </Badge>
                 </div>
                 <div>
-                  <span>Almacenamiento de esta demo</span>
+                  <span>Almacenamiento en este dispositivo</span>
                   <strong>Este navegador</strong>
                 </div>
               </div>
@@ -2295,9 +2289,10 @@ export default function App() {
         )}
         {adminTab === "Inteligencia empresarial" && (
           <>
-            <div className="notice info"><Sparkles size={19}/><p>Esta sección consulta <code>/api/v1/agents/status</code> de FastAPI. La configuración y las claves viven únicamente en el backend.</p></div>
+            <div className="notice info"><Sparkles size={19}/><p>Estado de los servicios de IA. Consulta la disponibilidad y configuración informadas por el servidor.</p></div>
             <section className="panel">
-              <div className="panel-heading"><h2>Estado real de agentes</h2><Badge tone={agentStatus ? "success" : "warning"}>{agentStatus ? "Respuesta de la API" : "Sin conexión"}</Badge></div>
+              <div className="panel-heading"><h2>Estado de los servicios de IA</h2><Badge tone={agentStatus ? "success" : "warning"}>{agentStatus ? "Respuesta de la API" : "Sin conexión"}</Badge></div>
+              <details className="details"><summary>Información técnica</summary><p>Consulta: <code>/api/v1/agents/status</code>. Las credenciales se configuran en el servidor.</p></details>
               {agentStatusError && <p role="alert">{agentStatusError}</p>}
               {agentStatus ? (
                 <>
@@ -2325,14 +2320,14 @@ export default function App() {
                 <Button onClick={() => navigate("Revisión de código")}><Code2 size={16}/> Probar Code Core</Button>
               </div>
             </section>
-            <div className="notice" style={{ marginTop: 16 }}><LockKeyhole size={18}/><p>Proveedores sin claves en React. La habilitación se realiza en CMD/PowerShell antes de iniciar FastAPI. No uses código privado ni documentos reales. Los usuarios, roles y documentos editados desde otras pantallas siguen siendo datos locales del navegador, no datos empresariales de la API.</p></div>
+            <div className="notice" style={{ marginTop: 16 }}><LockKeyhole size={18}/><p>Las credenciales se gestionan en el servidor. El contenido creado en otras secciones permanece en este navegador. No envíes código privado ni documentos reales al proveedor externo.</p></div>
           </>
         )}
         {adminTab === "Actividad" && (
           <section className="panel">
             <div className="panel-heading">
               <div>
-                <h2>Actividad del espacio</h2>
+                <h2>Actividad registrada en este dispositivo</h2>
                 <p>Registro local de publicaciones, módulos y decisiones.</p>
               </div>
               <Badge>{audit.length} eventos</Badge>
@@ -2483,7 +2478,7 @@ export default function App() {
           </button>
           <div className="demo-label">
             <span className="status-dot" />
-            Frontend de demostración
+            Entorno de evaluación
           </div>
         </div>
         <button className="sidebar-profile" onClick={() => setModal("profile")}>
@@ -2682,24 +2677,14 @@ export default function App() {
                     );
                     log("Documento publicado · " + source.title);
                     setSource(null);
-                    notify("Documento publicado y disponible para consultas");
+                    notify("Documento publicado en esta biblioteca local");
                   }}
                 >
                   Publicar documento
                 </Button>
               )}
               {source.status === "Publicado" && (
-                <Button
-                  onClick={() => {
-                    log("Reindexación simulada · " + source.title);
-                    notify(
-                      "Reindexación simulada completada. No hay un índice externo.",
-                    );
-                  }}
-                >
-                  <RotateCcw size={16} />
-                  Reindexar demo
-                </Button>
+                <Button disabled><RotateCcw size={16} />Reindexación no disponible</Button>
               )}
             </div>
           )}
@@ -2715,7 +2700,7 @@ export default function App() {
                 workspace: "Tu organización",
                 help: "Estamos para ayudarte",
                 about: "Evidencia antes de decidir",
-                memory: "Preferencias y memoria",
+                memory: "Preferencias de respuesta",
                 notifications: "Avisos del espacio",
                 invite: "Invitar a una persona",
                 upload: "Añadir una fuente",
@@ -2821,7 +2806,7 @@ export default function App() {
                 <span className="org-logo large">{company[0]}</span>
                 <div>
                   <h3>{company}</h3>
-                  <p>Tu organización de demostración</p>
+                  <p>Espacio de referencia · configuración local</p>
                 </div>
                 <Check size={20} />
               </div>
@@ -2905,9 +2890,7 @@ export default function App() {
           {modal === "memory" && (
             <>
               <p>
-                Guarda una preferencia para esta demostración. Su alcance es
-                este navegador y su finalidad es recordar cómo prefieres recibir
-                la información.
+                Guarda aquí cómo prefieres recibir la información. Esta preferencia permanece en este navegador; no es memoria persistente de la IA.
               </p>
               <label>
                 Tu preferencia
@@ -3029,7 +3012,7 @@ export default function App() {
               </p>
               <div className="modal-actions">
                 <Button type="submit" variant="primary">
-                  Crear invitación de demo
+                  Registrar invitación de ejemplo
                 </Button>
               </div>
             </form>

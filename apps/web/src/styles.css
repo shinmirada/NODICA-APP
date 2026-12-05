@@ -3629,3 +3629,14 @@ select {
     text-decoration: none;
   }
 }
+
+/* Ajustes de legibilidad sin cambiar el sistema visual. */
+.demo-label { line-height: 1.5; }
+.details > summary { cursor: pointer; padding-block: 8px; }
+.trace section { min-width: 0; overflow-wrap: anywhere; }
+.review-result-strip { flex-wrap: wrap; gap: 12px; }
+@media (max-height: 760px) and (min-width: 768px) {
+  .sidebar { padding-top: 18px; }
+  .sidebar nav a { padding-block: 9px; }
+  .sidebar-note { display: none; }
+}
